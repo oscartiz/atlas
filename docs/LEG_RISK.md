@@ -62,8 +62,8 @@ The ATOM group includes ATOM, DYDX, AVAX, BNB, APE, OP, LTC and ARB. The DOGE gr
 Run these from the source folder. The development replay checks the [three prior comparisons](../evidence/leg-development.json). The transfer replay recomputes all controls, stresses and eight market exclusions, including the [saved event history](../evidence/leg-events.json.gz).
 
 ```sh
-python3 leg_data.py
-python3 leg_study.py known
-python3 leg_study.py
-python3 leg_page.py
+python3 research/leg/leg_data.py
+python3 research/leg/leg_study.py known
+python3 research/leg/leg_study.py
+python3 research/leg/leg_page.py
 ```

@@ -7,13 +7,13 @@
 From the original Atlas folder on the installed Mac, open **Halt paper trading.command** to request and check the stop. The terminal equivalent is below. These commands apply to all 13 paper accounts, including the separate HYPE experiment. The HYPE stop is permanent for that experiment.
 
 ```sh
-python3 emergency.py halt
-python3 emergency.py wait
+python3 core/emergency.py halt
+python3 core/emergency.py wait
 ```
 
 - `halt` writes both local stop markers, then requests both ledger stops. Its result shows outstanding legs. A successful request alone cannot confirm closure. If the initial check fails, the shortcut displays a warning and continues with read-only checks. It never repeats a stop request.
 - `wait` is read-only. It checks immediately, then about every ten seconds for up to two minutes. It starts the full audit only after both groups report a fresh, settled, stopped observation with no open legs or pending instructions. A replay already in progress can extend beyond two minutes.
-- `python3 emergency.py status` gives a quick read-only inventory without replay. It can never certify a shutdown. `python3 emergency.py verify` performs one full audit immediately.
+- `python3 core/emergency.py status` gives a quick read-only inventory without replay. It can never certify a shutdown. `python3 core/emergency.py verify` performs one full audit immediately.
 
 **Confirmation requires both a zero exit code from `wait` or `verify` and a true `verified_stopped_and_flat` in the resulting report.** This finding applies at the reported time. If confirmation fails, check each group’s `problem`, `marker`, `latched`, `open_legs`, `pending_instructions`, `unsettled`, `fresh` and `mirrored` fields. A stale observation or a pending second leg needs the worker to continue. If a stop request failed, follow the [individual stop procedure](STOP.md). Preserve both histories and their recovery copies after any integrity error. Do not erase a record or release a stop to make verification pass.
 
@@ -30,7 +30,7 @@ An update during snapshot capture or the last cross-check can still require a re
 
 ### Hedge worker update on 21 December 2026
 
-The HYPE worker checks both the primary and hedge emergency markers before recording either leg. A primary marker by itself can block an increase before the primary SQL halt commits. A separate hedge stop is still required for a verified system shutdown. The [original drill](../evidence/emergency-drill.json) and [updated drill](../evidence/emergency-drill-v3.json) track the same positions through partial and final exits. Run `python3 -B emergency_drill.py` to reproduce both sets of journal hashes. The long load tests below retain the older execution format to check their original results.
+The HYPE worker checks both the primary and hedge emergency markers before recording either leg. A primary marker by itself can block an increase before the primary SQL halt commits. A separate hedge stop is still required for a verified system shutdown. The [original drill](../evidence/emergency-drill.json) and [updated drill](../evidence/emergency-drill-v3.json) track the same positions through partial and final exits. Run `python3 -B core/emergency_drill.py` to reproduce both sets of journal hashes. The long load tests below retain the older execution format to check their original results.
 
 ### Measured on 20 December 2026
 
@@ -49,9 +49,9 @@ From the source directory or an extracted copy of the project, run the following
 
 ```sh
 python3 -B -m unittest tests.test_emergency tests.test_stop_check tests.test_stop_wait
-python3 -B emergency_drill.py
-python3 -B stop_stress.py
-python3 -B stop_stress.py --days 90
+python3 -B core/emergency_drill.py
+python3 -B core/stop_stress.py
+python3 -B core/stop_stress.py --days 90
 ```
 
 The [initial stop exercise](../evidence/emergency-drill.json) begins with archived paper accounts. Each of 21 legs remains partly open after a deliberately thin book. A second observation permits the remaining exits. The longer simulations begin with the same archived accounts. Each minute contains one BTC/ETH checkpoint and two HYPE phases. The test uses artificial prices, hourly funding, daily model identifiers and a synthetic clock. It stops and closes the accounts on temporary copies, then uses a second thread to commit a fresh observation to both groups during the restored HYPE replay.

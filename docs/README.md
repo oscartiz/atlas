@@ -6,6 +6,8 @@ Atlas is paper only. The current strategy failed its release checks. These notes
 
 The `evidence/` archive is not published in this repository. Links to those files remain for the original local research tree.
 
+Run the commands in these notes from the repository root. Engine modules live in `core/`, and study modules live under `research/`.
+
 ## Evaluation and operations
 
 - [Validation report](RESULTS.md)

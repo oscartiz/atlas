@@ -21,7 +21,7 @@ At 00:01:05.666 UTC on 21 December 2026 the observer published the inputs from t
 
 A separate comparison of ten paper accounts also began at midnight. The last common mark came at 23:59:17.538 UTC on 20 December, 42.462 seconds before the boundary. BTC was $46,423.00 and ETH was $1,540.50. The paper worker first crossed the boundary at 00:00:18.984 UTC. This later observation confirms the cutoff. It does not contribute to the opening prices.
 
-The [replay](../flow_opening.py) uses a copy taken at 00:01:32.425 UTC. The ledger contained 381 paper marks through 00:01:18.128 UTC, including 140 observations with archived two-sided books. The paper clock had verified 6.25 of 720 hours at that point.
+The [replay](../research/flow/flow_opening.py) uses a copy taken at 00:01:32.425 UTC. The ledger contained 381 paper marks through 00:01:18.128 UTC, including 140 observations with archived two-sided books. The paper clock had verified 6.25 of 720 hours at that point.
 
 ### Opening paper accounts
 
@@ -110,24 +110,24 @@ On the installed Mac, open [the current observer report](../Open%20intraday%20st
 From the installed source directory, run these read-only checks with the Homebrew Python installation.
 
 ```sh
-python3 -B flow_service.py show
-python3 -B flow_service.py check
-python3 -B flow_study.py verify
+python3 -B research/flow/flow_core/service.py show
+python3 -B research/flow/flow_core/service.py check
+python3 -B research/flow/flow_study.py verify
 ```
 
 The macOS login job is `local.atlas.hyperliquid.intraday`. It exits between scheduled checks. The last exit code should be zero. It wakes on login and at minutes 0, 1, 2 and 4 of each quarter hour to accommodate time zones. Only one forecast record is permitted per UTC hour. The report may be pending for the first three minutes after the boundary. A full verification requires all records due at the moment it starts. It can take several minutes after a long run.
 
 The private directories are `flow-worker` and `flow-state` under `~/Library/Application Support/AtlasPaper/`. Keep the hourly records, publication receipts, enrollment, latest report, fixed reviews and primary book archive together. An interrupted publication can be recognized on restart. The observer cannot replace it with a new timely forecast. Missed deadlines remain missed. The observer continues collecting later diagnostics but cannot pass a compromised trial.
 
-Use `python3 -B flow_service.py disable` to suspend only this research observer. Use `python3 -B flow_service.py start` to resume its existing installation. Neither command stops the paper accounts. The [paper emergency procedure](STOP.md) remains separate. The Mac must stay awake and logged in, with connectivity for the paper worker.
+Use `python3 -B research/flow/flow_core/service.py disable` to suspend only this research observer. Use `python3 -B research/flow/flow_core/service.py start` to resume its existing installation. Neither command stops the paper accounts. The [paper emergency procedure](STOP.md) remains separate. The Mac must stay awake and logged in, with connectivity for the paper worker.
 
 ### Offline verification
 
 ```sh
-python3 -B flow_opening.py
-python3 -B first_hour.py
-python3 -B flow_rehearsal.py
-python3 -B flow_rehearsal.py full
+python3 -B research/flow/flow_opening.py
+python3 -B core/first_hour.py
+python3 -B research/flow/flow_core/rehearsal.py
+python3 -B research/flow/flow_core/rehearsal.py full
 python3 -B -m unittest discover -p 'test_flow*.py'
 ```
 

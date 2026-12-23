@@ -135,13 +135,13 @@ The first source date is 13 October 2024. [Public candles](https://hyperliquid.g
 From the source folder, run the following offline checks in order. The full scoring replay includes every cost case, omitted market and timing shift. It may take several minutes.
 
 ```sh
-python3 -B breadth_data.py
-python3 -B breadth_score.py known
-python3 -B breadth_score.py
-python3 -B breadth_funding.py
-python3 -B breadth_depth.py
-python3 -B breadth_execution.py
-python3 -B breadth_view.py check
+python3 -B research/breadth/breadth_data.py
+python3 -B research/breadth/breadth_score.py known
+python3 -B research/breadth/breadth_score.py
+python3 -B research/breadth/breadth_funding.py
+python3 -B research/breadth/breadth_depth.py
+python3 -B research/breadth/breadth_execution.py
+python3 -B research/breadth/breadth_view.py check
 ```
 
 The independent forecast check rebuilds all market inputs and portfolio weights. The order replay validates each event against its candle and signal. A separate Decimal ledger reconstructs positions, hourly funding, fills, costs and equity. None of these commands accesses a wallet, submits an order, changes the running comparison or adds paper hours.

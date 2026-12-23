@@ -98,13 +98,13 @@ On a complete, valid sample the study compares the candidate’s mean daily retu
 From the folder containing this file, use Python 3.12 or later. The following commands check the included files without starting a worker, contacting a market, or writing to the installed account databases.
 
 ```sh
-python3 -B factor_data.py
-python3 -B factor_daily.py
-python3 -B factor_books.py
-python3 -B factor_score.py
-python3 -B factor_liquidity.py
-python3 -B factor_audit.py
-python3 -B factor_view.py check
+python3 -B research/factor/factor_data.py
+python3 -B research/factor/factor_daily.py
+python3 -B research/factor/factor_books.py
+python3 -B research/factor/factor_score.py
+python3 -B research/factor/factor_liquidity.py
+python3 -B research/factor/factor_audit.py
+python3 -B research/factor/factor_view.py check
 python3 -B -m unittest tests.test_factor_ingest tests.test_factor_verify tests.test_factor_paths tests.test_factor_cash tests.test_factor_audit tests.test_factor_daily
 ```
 

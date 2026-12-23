@@ -94,12 +94,12 @@ The Sharpe calculation uses daily net returns, a zero cash rate and a square-roo
 From the Atlas source directory, run the following checks. They use the saved public market data. None needs a wallet or API key.
 
 ```sh
-python3 basket_data.py
-python3 basket_study.py
-python3 basket_diagnostics.py
-python3 funding_concentration.py
-python3 funding_transfer.py
-python3 basket_page.py
+python3 research/basket/basket_data.py
+python3 research/basket/basket_study.py
+python3 research/basket/basket_diagnostics.py
+python3 research/funding/funding_concentration.py
+python3 research/funding/funding_transfer.py
+python3 research/basket/basket_page.py
 ```
 
 The study verifies the design, implementation and data fingerprints, then reconstructs the model, five references, double-cost path and delayed-gap sensitivity. An independent decimal calculation checks each replay's balances, fills, funding, quantity precision, drawdown and terminal equity. The [full result](../evidence/basket-results.json), [decision and execution trace](../evidence/basket-trace.json.gz), [position breakdown](../evidence/basket-diagnostics.json) and [compressed source history](../evidence/basket-history.json.gz) are included. The research code has no exchange order route or automatic promotion path.

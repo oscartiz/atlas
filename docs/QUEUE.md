@@ -88,18 +88,18 @@ The six conditions for further research require 90% usable inputs, 80% completio
 
 ## Reproduce the evidence offline
 
-The [capture code](../queue_capture.py) uses a public subscription and a heartbeat. The original recorder, selection clock, prices, order sizes and route assumptions are identified by the protocol’s source hashes. The captured sessions are in [the compressed public record](../evidence/queue-public.json.gz). An [independent reader](../queue_check.py) uses exact fractions and both clocks to reconstruct the scheduled comparisons, including each exclusion, price collar, fill, fee and remaining quantity.
+The [capture code](../research/queue/queue_capture.py) uses a public subscription and a heartbeat. The original recorder, selection clock, prices, order sizes and route assumptions are identified by the protocol’s source hashes. The captured sessions are in [the compressed public record](../evidence/queue-public.json.gz). An [independent reader](../research/queue/queue_check.py) uses exact fractions and both clocks to reconstruct the scheduled comparisons, including each exclusion, price collar, fill, fee and remaining quantity.
 
-The [second connection audit](../queue_match.py) verifies the original saved batches and compares their best prices and quantities with the experiment by instrument and exchange time. The evidence includes the [paired observations](../evidence/queue-match.json.gz) and [comparison report](../evidence/queue-match.json). Both connections use the same exchange. Agreement cannot detect updates omitted on both sockets, prove the trade feed complete or establish live fills.
+The [second connection audit](../research/queue/queue_match.py) verifies the original saved batches and compares their best prices and quantities with the experiment by instrument and exchange time. The evidence includes the [paired observations](../evidence/queue-match.json.gz) and [comparison report](../evidence/queue-match.json). Both connections use the same exchange. Agreement cannot detect updates omitted on both sockets, prove the trade feed complete or establish live fills.
 
 Run from this directory. The commands below read the published evidence and use no network or credentials.
 
 ```sh
 python3 -B -m unittest tests.test_queue_check tests.test_queue_routes tests.test_queue_match
-python3 -B queue_capture.py
-python3 -B queue_score.py
-python3 -B queue_match.py
-python3 -B queue_view.py check
+python3 -B research/queue/queue_capture.py
+python3 -B research/queue/queue_score.py
+python3 -B research/queue/queue_match.py
+python3 -B research/queue/queue_view.py check
 ```
 
 The [results](../evidence/queue-results.json) contain the original source references, positive and negative decisions, fee and price components and outstanding quantities. The checksums detect changes relative to the local records. They provide no external timestamp attestation.

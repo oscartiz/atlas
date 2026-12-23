@@ -98,11 +98,11 @@ The first evaluated decision is 22 June 2025 at 00:00 UTC. The final exit is 20 
 Run from the extracted Atlas source directory with Python 3.12 or later.
 
 ```sh
-python3 mix_quarantine.py
-python3 mix_score.py known
-python3 mix_score.py
-python3 mix_timing.py
-python3 mix_view.py
+python3 research/mix/mix_quarantine.py
+python3 research/mix/mix_score.py known
+python3 research/mix/mix_score.py
+python3 research/mix/mix_timing.py
+python3 research/mix/mix_view.py
 python3 -m unittest tests.test_policy_mix tests.test_mix_reference tests.test_mix_audit tests.test_mix_scenarios tests.test_mix_timing
 ```
 

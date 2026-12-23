@@ -16,7 +16,7 @@ A trader can keep an existing position without incurring a new round of executio
 
 The duration-adjusted forecast also added $433.02 at 35.91 bp on November 14. These three increases appeared again under doubled costs. They represent three underlying decisions, with two cost assumptions each. The original continuous and trailing policies also modeled ETH spot sales of $2.77 and $0.50 on August 22. Hyperliquid documents a [minimum spot order value of ten quote units](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/error-responses). These are USDC markets. The small sales did not liquidate the entire holding.
 
-The revised replay applies each policy's opening checks to increases. It rounds a necessary reduction up to a legal size, keeps the paired legs aligned and avoids leaving a subminimum remainder. A proposed reduction can therefore become larger. The historical calculation enforces a conservative $10 minimum on both legs and a $2,400 cap per leg per order. It fails if a requested close cannot be split into legal orders. The [integer planner](../hedge_precision.py) is checked against 7,560 small sale scenarios by exhaustive enumeration. In the original rules, the 1.25× reserve was based on the standard cost assumption. Stress paths hold the signal specification fixed and change the fees and slippage actually incurred.
+The revised replay applies each policy's opening checks to increases. It rounds a necessary reduction up to a legal size, keeps the paired legs aligned and avoids leaving a subminimum remainder. A proposed reduction can therefore become larger. The historical calculation enforces a conservative $10 minimum on both legs and a $2,400 cap per leg per order. It fails if a requested close cannot be split into legal orders. The [integer planner](../research/hedge/hedge_precision.py) is checked against 7,560 small sale scenarios by exhaustive enumeration. In the original rules, the 1.25× reserve was based on the standard cost assumption. Stress paths hold the signal specification fixed and change the fees and slippage actually incurred.
 
 ## Paying fees in units of the purchased token
 
@@ -71,10 +71,10 @@ New paper position increases must meet the entry rule. A spot sale must meet the
 Run these commands in the source directory or the extracted archive. They use only bundled observations.
 
 ```sh
-python3 -B hedge_study.py
-python3 -B hedge_transition.py
-python3 -B emergency_drill.py
+python3 -B research/hedge/hedge_study.py
+python3 -B research/hedge/hedge_transition.py
+python3 -B core/emergency_drill.py
 python3 -B -m unittest tests.test_hedge_precision tests.test_hedge_cash tests.test_hedge_study tests.test_hedge_orders tests.test_hedge_stop tests.test_hedge_guard_upgrade
 ```
 
-The [replay](../hedge_study.py) regenerates the baseline and adjusted forecasts. It checks 54 archived reference paths and recomputes the two HYPE stress controls missing from the original archive using the frozen simulator. The [separate decimal ledger](../hedge_cost.py) checks daily equity, quantities, prices, fill times, funding totals and charges against those references. The archived paths account for 849 paired adjustments and 15,894 daily closes. The two recomputed controls contribute another 54 adjustments and 1,074 daily closes. All three execution assumptions together yield 168 account paths and 2,701 paired adjustments. The [original shutdown](../evidence/emergency-drill.json) and [updated shutdown](../evidence/emergency-drill-v3.json) preserve both execution versions and test that their positions, stop decisions and primary ledger hashes agree.
+The [replay](../research/hedge/hedge_study.py) regenerates the baseline and adjusted forecasts. It checks 54 archived reference paths and recomputes the two HYPE stress controls missing from the original archive using the frozen simulator. The [separate decimal ledger](../research/hedge/hedge_cost.py) checks daily equity, quantities, prices, fill times, funding totals and charges against those references. The archived paths account for 849 paired adjustments and 15,894 daily closes. The two recomputed controls contribute another 54 adjustments and 1,074 daily closes. All three execution assumptions together yield 168 account paths and 2,701 paired adjustments. The [original shutdown](../evidence/emergency-drill.json) and [updated shutdown](../evidence/emergency-drill-v3.json) preserve both execution versions and test that their positions, stop decisions and primary ledger hashes agree.

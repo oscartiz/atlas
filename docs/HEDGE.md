@@ -72,14 +72,14 @@ The macOS login agent `local.atlas.hyperliquid.hedge-paper` runs one short obser
 
 | Command in the original Atlas directory | Purpose |
 | --- | --- |
-| `python3 pair_forward.py status` | Inspect simulated balances, risk state, full forecast and observation times |
-| `python3 continuity.py status` | Check how far each installed recovery database has caught up |
-| `python3 continuity.py drill` | Replay the recovered accounts in a temporary directory |
-| `python3 pair_forward.py verify` | Replay ledger decisions, funding, positions and error records |
-| `python3 pair_forward.py halt` | Latch a hedge-only stop and request reduction at the next fresh observation |
-| `python3 emergency.py verify` | Check for a verified stop on both worker groups, counting each HYPE spot and perpetual position separately |
-| `python3 pair_service.py show` | Inspect the observer schedule, run count and last exit |
-| `python3 pair_service.py disable` | Disable future observations, without closing inventory |
-| `python3 pair_service.py start` | Re-enable an installed observer, retaining the ledger and stops |
+| `python3 research/pair/pair_core/forward.py status` | Inspect simulated balances, risk state, full forecast and observation times |
+| `python3 core/continuity.py status` | Check how far each installed recovery database has caught up |
+| `python3 core/continuity.py drill` | Replay the recovered accounts in a temporary directory |
+| `python3 research/pair/pair_core/forward.py verify` | Replay ledger decisions, funding, positions and error records |
+| `python3 research/pair/pair_core/forward.py halt` | Latch a hedge-only stop and request reduction at the next fresh observation |
+| `python3 core/emergency.py verify` | Check for a verified stop on both worker groups, counting each HYPE spot and perpetual position separately |
+| `python3 research/pair/pair_core/service.py show` | Inspect the observer schedule, run count and last exit |
+| `python3 research/pair/pair_core/service.py disable` | Disable future observations, without closing inventory |
+| `python3 research/pair/pair_core/service.py start` | Re-enable an installed observer, retaining the ledger and stops |
 
-Run `python3 pair_study.py`, `python3 pair_stress.py` and `python3 pair_depth.py` to replay the frozen experiments offline. The [protocol](../evidence/pair-protocol.json), [historical results](../evidence/pair-result.json), [sensitivity analysis](../evidence/pair-sensitivity.json) and [book measurements](../evidence/pair-depth.json) ship with compressed source and audit data. The observer, executed paper state and research files are excluded from any signing path.
+Run `python3 research/pair/pair_study.py`, `python3 research/pair/pair_stress.py` and `python3 research/pair/pair_depth.py` to replay the frozen experiments offline. The [protocol](../evidence/pair-protocol.json), [historical results](../evidence/pair-result.json), [sensitivity analysis](../evidence/pair-sensitivity.json) and [book measurements](../evidence/pair-depth.json) ship with compressed source and audit data. The observer, executed paper state and research files are excluded from any signing path.
