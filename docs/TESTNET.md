@@ -24,7 +24,7 @@ For an already bound session with outstanding exposure, the controller checks bo
 
 The journal records a positive evaluation as `hold_check`. An offline replay reports `hold_checks` and checks each event against the previous account poll, confirmed position, opening plan, price levels, exposure limits and recorded timestamps. An event can still be followed immediately by a stop. The count does not prove an uninterrupted hold or establish that an old journal recorded every evaluation. Use `--check-guard` on the original host to check the journal against the separate owner index.
 
-Run `python3 -B hold_drill.py` to repeat the exercise offline and compare it with the saved report. Run `python3 -B -m unittest tests.test_hold_guard tests.test_hold_recovery tests.test_hold_audit tests.test_hold_drill` for timing, reconnection and tampering checks. The exercise assumes a 20 ms fill delay. It provides no measurement of real latency, execution quality, strategy returns or paper uptime.
+Run `python3 -B core/hold_drill.py` to repeat the exercise offline and compare it with the saved report. Run `python3 -B -m unittest tests.test_hold_guard tests.test_hold_recovery tests.test_hold_audit tests.test_hold_drill` for timing, reconnection and tampering checks. The exercise assumes a 20 ms fill delay. It provides no measurement of real latency, execution quality, strategy returns or paper uptime.
 
 ## Final dispatch and recovery
 
@@ -34,7 +34,7 @@ Run `python3 -B hold_drill.py` to repeat the exercise offline and compare it wit
 
 ### At the last local check
 
-The [transport guard](../testnet_wire.py) sits between the pinned SDK and its HTTP session. Each permission covers one request to the testnet exchange endpoint. After the SDK prepares the request, the guard reconstructs the permitted [order or cancellation](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint) from the committed plan. It checks the asset ID, side, exact quantity, price, immediate-or-cancel instruction, reduce-only flag, client order ID, grouping and expiration. It refuses extra actions, a vault address or any builder instruction. A cancellation must name the original asset and client ID.
+The [transport guard](../core/testnet_wire.py) sits between the pinned SDK and its HTTP session. Each permission covers one request to the testnet exchange endpoint. After the SDK prepares the request, the guard reconstructs the permitted [order or cancellation](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint) from the committed plan. It checks the asset ID, side, exact quantity, price, immediate-or-cancel instruction, reduce-only flag, client order ID, grouping and expiration. It refuses extra actions, a vault address or any builder instruction. A cancellation must name the original asset and client ID.
 
 The journal reserves the SDK timestamp before a request can leave. The timestamp must increase across requests in that journal, including after restart. This check cannot coordinate other journals, hosts or signers. Use one dedicated agent per process as described in the [official nonce guidance](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/nonces-and-api-wallets). Atlas stores the reservation metadata without the signature. A reservation alone proves neither delivery nor execution.
 
@@ -51,7 +51,7 @@ For a monitored entry, a further heartbeat checks that the parent is still prese
 
 The controller compares the exchange timestamp of each new account sample with the greatest accepted timestamp in that approval’s ledger. A regressed sample triggers a persistent stop and an `account_regression` record. The controller discards the sample and preserves any earlier stop. It cannot use that balance to hold, place a reduction or confirm a flat account. A subsequent consistent observation can support an authorized protective exit. Equal timestamps are allowed when the other checks pass.
 
-An order reported as created before its preflight account snapshot stays unconfirmed. The gateway excludes that order identity from subsequent cancellation decisions. The [offline audit](../execution_audit.py) also checks account chronology, rejected sample times, SDK reservations and order times against the original intent.
+An order reported as created before its preflight account snapshot stays unconfirmed. The gateway excludes that order identity from subsequent cancellation decisions. The [offline audit](../core/execution_audit.py) also checks account chronology, rejected sample times, SDK reservations and order times against the original intent.
 
 Inspect the `transport` section of the audit for the count of nonce reservations, withheld actions and rejected snapshots. A withheld action identifies its original reference and the check that failed. The four stages cover request contents, reservation, authority and deadline. For example, a 200 ms heartbeat that begins 100 ms before the next funding hour can invalidate an otherwise fresh approval. The boundary tests also cover a halt during that wait and expiry between the final read and HTTP handoff.
 
@@ -72,7 +72,7 @@ Use the optional environment described in [Before connecting](#before-connecting
 
 ```sh
 python3 -B -m unittest tests.test_account_clock tests.test_order_identity tests.test_dispatch_evidence tests.test_last_dispatch tests.test_dispatch_boundary tests.test_process_sdk
-python3 -B dispatch_drill.py
+python3 -B core/dispatch_drill.py
 ```
 
 ## Margin and execution checks
@@ -109,11 +109,11 @@ The [ten-case report](../evidence/margin-drill.json) uses invented balances, quo
 | A reported 0.000005 BTC fill | The order remained pending for direct review. No replacement order or false flat confirmation occurred. |
 | Healthy position followed by an operator stop | No spurious margin breach. The simulated position closed and cash reconciled. |
 
-Run `python3 -B margin_drill.py` and `python3 -B -m unittest tests.test_margin_entry tests.test_margin_hold tests.test_margin_audit` from the source directory. The optional SDK tests in `tests.test_sdk_roundtrip` also exercise the request format, pre-signing vetoes and exit recovery with local transport doubles.
+Run `python3 -B core/margin_drill.py` and `python3 -B -m unittest tests.test_margin_entry tests.test_margin_hold tests.test_margin_audit` from the source directory. The optional SDK tests in `tests.test_sdk_roundtrip` also exercise the request format, pre-signing vetoes and exit recovery with local transport doubles.
 
 ## Process monitor
 
-The optional [foreground monitor](../process_guard.py) runs the supervised controller in a separate Python process. The only eligible environment is testnet. The monitor is absent from the installed paper services. All process and SDK evidence below comes from isolated simulations. **No rehearsal with an actual signed order has been performed.**
+The optional [foreground monitor](../core/process_guard.py) runs the supervised controller in a separate Python process. The only eligible environment is testnet. The monitor is absent from the installed paper services. All process and SDK evidence below comes from isolated simulations. **No rehearsal with an actual signed order has been performed.**
 
 ### Operator scope
 
@@ -136,7 +136,7 @@ For an emergency, create `STOP_TESTNET` beside the journal and monitor positions
 
 ### Offline process evidence
 
-Run `python3 -B watch_drill.py` to reproduce the [ten cases](../evidence/watched-recovery.json). All use disposable journals and a simulated exchange stored independently of the worker. The freeze exercise shortens the silence threshold to 1.5 seconds. The tests send no signed orders and credit no paper time.
+Run `python3 -B core/watch_drill.py` to reproduce the [ten cases](../evidence/watched-recovery.json). All use disposable journals and a simulated exchange stored independently of the worker. The freeze exercise shortens the silence threshold to 1.5 seconds. The tests send no signed orders and credit no paper time.
 
 | Simulated event | Observed result |
 | --- | --- |
@@ -166,7 +166,7 @@ The collector read testnet [public metadata and books](https://hyperliquid.gitbo
 
 The archived quote study predates the account margin checks. The sample contains no actual account settings or asset capacity responses. The eight vetoes came from two adverse order book signals on the paper feed. The windows share four paper checkpoints. They cannot support independent fill-rate or profitability estimates. Each hypothetical order uses $500 of simulated equity in isolation. There were no balance queries, actual orders, fees or fills. The cost estimate walks both sides of the same book and applies an assumed 4.5 basis points to each side. There is no holding time, funding or model of how trading changes the book. Actual queue priority, competing orders and network delays remain unknown.
 
-Run `python3 -B quote_study.py` to check the [saved public responses and paper records](../evidence/testnet-windows.json.gz) against the [report](../evidence/testnet-quotes.json). Run `python3 -B quote_page.py` to regenerate the page. Both commands work offline. With the optional SDK installed, `python3 -B -m unittest tests.test_public_quotes tests.test_quote_math tests.test_depth_recovery tests.test_ioc_liquidity` also checks serialized order and cancellation data. The test replaces signing and HTTP transport with local doubles. It exercises all 24 books in isolation, including quotes the paper guard vetoed.
+Run `python3 -B research/quote/quote_study.py` to check the [saved public responses and paper records](../evidence/testnet-windows.json.gz) against the [report](../evidence/testnet-quotes.json). Run `python3 -B research/quote/quote_page.py` to regenerate the page. Both commands work offline. With the optional SDK installed, `python3 -B -m unittest tests.test_public_quotes tests.test_quote_math tests.test_depth_recovery tests.test_ioc_liquidity` also checks serialized order and cancellation data. The test replaces signing and HTTP transport with local doubles. It exercises all 24 books in isolation, including quotes the paper guard vetoed.
 
 ## Quote checks before a testnet order
 
@@ -227,7 +227,7 @@ Run `python3 -B -m unittest discover -s tests -p test_gateway.py -v` from this d
 
 ## Single-signal controller
 
-`rehearsal.py` is an optional, supervised caller of the gateway. It is omitted from the paper service. No signed exchange behavior has been verified. The controller can issue **one testnet entry**, follow up on outstanding orders and send risk-reducing exits. It has no CLI, scheduler or production order route.
+`core/rehearsal.py` is an optional, supervised caller of the gateway. It is omitted from the paper service. No signed exchange behavior has been verified. The controller can issue **one testnet entry**, follow up on outstanding orders and send risk-reducing exits. It has no CLI, scheduler or production order route.
 
 Use it only with separate authorization for the dedicated owner, instrument, paper trial, direction, model version, opening deadline, cancellations and protective exits. The calling operator is responsible for capturing that authorization. The code checks explicit consent strings and approved fields. It cannot authenticate a human decision.
 
@@ -255,7 +255,7 @@ The supervised controller now counts openings across **every bound journal for t
 
 The low-level `Gateway` checks a single journal. A manual `rehearsal.step` opening uses the shared budget but has no automatic closing audit. Do not mix these interfaces, move between hosts, delete history or use a different directory to try to recover access. Older indexes without a complete owner budget cannot establish eligibility for a new entry.
 
-Once a later opening has been committed for that owner, earlier opening journals are read-only. Use `execution_audit.py --check-guard` to inspect them. The controller checks this before connecting and inside every protected write. Reopening an old session could otherwise mix the next session’s fills into the first closing interval.
+Once a later opening has been committed for that owner, earlier opening journals are read-only. Use `core/execution_audit.py --check-guard` to inspect them. The controller checks this before connecting and inside every protected write. Reopening an old session could otherwise mix the next session’s fills into the first closing interval.
 
 ### Limits and outcomes
 
@@ -314,8 +314,8 @@ For a dedicated rehearsal created by this release, `execution_audit.replay(path)
 Run this local report on the journal of a separately authorized rehearsal. It performs no Keychain lookup, network request or order action.
 
 ```sh
-python3 -B execution_audit.py /path/to/dedicated-rehearsal.sqlite3
-python3 -B execution_audit.py --check-guard /path/to/dedicated-rehearsal.sqlite3
+python3 -B core/execution_audit.py /path/to/dedicated-rehearsal.sqlite3
+python3 -B core/execution_audit.py --check-guard /path/to/dedicated-rehearsal.sqlite3
 ```
 
 The first command replays only the selected file. Use the second on the original host to verify its binding to the current owner index and inspect whether a flat observation is still outstanding. The supervisor requires this stronger check for its accounting report. The audit commands perform no writes. Neither can establish the current exchange position.
@@ -337,7 +337,7 @@ python3 -B -m unittest tests.test_order_identity tests.test_owner_limits tests.t
 
 ## Abrupt process exits
 
-Run `python3 -B execution_drill.py` to repeat the [six saved cases](../evidence/execution-drill.json). Each uses a disposable child process, a simulated clock, an independent simulated exchange record and a fresh local order journal. The process terminates without running cleanup handlers. The parent restarts the supervisor with the same approval, checks the local index and audits the result. For settled cases it restarts a second time and checks that order counts and cash remain unchanged.
+Run `python3 -B core/execution_drill.py` to repeat the [six saved cases](../evidence/execution-drill.json). Each uses a disposable child process, a simulated clock, an independent simulated exchange record and a fresh local order journal. The process terminates without running cleanup handlers. The parent restarts the supervisor with the same approval, checks the local index and audits the result. For settled cases it restarts a second time and checks that order counts and cash remain unchanged.
 
 | Interruption | Result after restart | Total simulated orders |
 | --- | --- | ---: |

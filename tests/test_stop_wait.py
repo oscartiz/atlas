@@ -111,18 +111,20 @@ class Shortcut(TestCase):
     def test_initial_warning_never_skips_wait_or_grants_success(self):
         # Execute a private copy of the shell script with a stand-in CLI.
         # The real emergency module and host workers cannot be reached.
-        source=Path(__file__).resolve().parents[1]/'Halt paper trading.command'
+        source=Path(__file__).resolve().parents[1]/'scripts'/'Halt paper trading.command'
         script=source.read_text()
-        self.assertEqual(script.count('/opt/homebrew/bin/python3 -B emergency.py'),2)
+        self.assertEqual(script.count('/opt/homebrew/bin/python3 -B core/emergency.py'),2)
         with TemporaryDirectory() as folder:
             root=Path(folder)
-            path=root/source.name
+            (root/'scripts').mkdir()
+            (root/'core').mkdir()
+            path=root/'scripts'/source.name
             path.write_text(script.replace('/opt/homebrew/bin/python3',shlex.quote(sys.executable)))
             for request,wait in ((1,0),(1,2),(0,0),(0,2)):
                 with self.subTest(request=request,wait=wait):
                     calls=root/'calls'
                     calls.write_text('')
-                    (root/'emergency.py').write_text(
+                    (root/'core'/'emergency.py').write_text(
                         "import sys\n"
                         "with open('calls','a') as out: print(sys.argv[1],file=out)\n"
                         f"raise SystemExit({request} if sys.argv[1]=='halt' else {wait})\n")

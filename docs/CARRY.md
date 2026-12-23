@@ -38,9 +38,9 @@ The four primary underlyings were new to this research. The earlier studies used
 
 The source period begins on **1 December 2025 at 00:00 UTC**. The first 120 days initialize the model. Daily evaluation begins on **31 March 2026 at 00:00 UTC** and ends on **20 December 2026 at 00:00 UTC**, exclusive. Six pairs have 2,304 four-hour observations per leg and 9,216 hourly funding rates each. WLD has a full perpetual and funding history but no spot candles in the [download](../evidence/unit-coverage.json). [Six additional 64-day windows](../evidence/unit-wld-coverage.json) also returned no spot observations. Its $10,000 stays in cash, and the incomplete primary group cannot qualify. No missing prices or rates were imputed.
 
-The original [HYPE model](../pair_model.py) refits each day using settled labels only. Information through midnight can first affect trades at 04:00 UTC. It buys spot and shorts the same quantity on the perpetual market. A forecast must clear 1.25 times assumed round-trip costs, subject to liquidity, volatility, basis and funding tests. Each isolated account targets 17% per leg, applies the original loss and exposure controls, and closes any remaining inventory at the end. The continuous and trailing-seven-day hedges share the same market-quality and risk constraints.
+The original [HYPE model](../research/pair/pair_core/model.py) refits each day using settled labels only. Information through midnight can first affect trades at 04:00 UTC. It buys spot and shorts the same quantity on the perpetual market. A forecast must clear 1.25 times assumed round-trip costs, subject to liquidity, volatility, basis and funding tests. Each isolated account targets 17% per leg, applies the original loss and exposure controls, and closes any remaining inventory at the end. The continuous and trailing-seven-day hedges share the same market-quality and risk constraints.
 
-I retained the original [simulator](../pair_sim.py) and selected the common lot size for each pair in an isolated module. The base calculation charges [taker fees](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees) of 7 basis points on spot and 4.5 on the perpetual, plus assumed slippage of 4 and 2 basis points respectively on each side. A matched round trip therefore costs about 35 basis points of one leg's notional. The stress test reruns the path at double fees and slippage. The exchange calculates [hourly funding](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding) using oracle prices. Historical calculations approximate those prices with the four-hour spot open for the first three hours and spot close for the fourth.
+I retained the original [simulator](../research/pair/pair_sim.py) and selected the common lot size for each pair in an isolated module. The base calculation charges [taker fees](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees) of 7 basis points on spot and 4.5 on the perpetual, plus assumed slippage of 4 and 2 basis points respectively on each side. A matched round trip therefore costs about 35 basis points of one leg's notional. The stress test reruns the path at double fees and slippage. The exchange calculates [hourly funding](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding) using oracle prices. Historical calculations approximate those prices with the four-hour spot open for the first three hours and spot close for the fourth.
 
 ## Matched outcomes
 
@@ -92,12 +92,12 @@ The [forward study](CARRY_FORWARD.md) fixes this rule and the six complete pairs
 
 ## Reproduce offline
 
-Run the commands below from the Atlas source directory. The [Decimal replay](../pair_check.py) verifies fees, slippage, settlements and balance identities. A [separate check](../unit_audit.py) links actions to the source observations, checks timestamps, replays limits before and after adjustments, and reconciles the daily equity series. The main study checks 48 account paths across six complete instruments, four policies and two cost settings. It records 671 paired adjustments. The original [events](../evidence/unit-events.json.gz) and the exploratory [follow-up events](../evidence/duration-trace.json.gz) are separate. Replaying them cannot add paper time, change a position or submit an order.
+Run the commands below from the Atlas source directory. The [Decimal replay](../research/pair/pair_check.py) verifies fees, slippage, settlements and balance identities. A [separate check](../research/unit/unit_audit.py) links actions to the source observations, checks timestamps, replays limits before and after adjustments, and reconciles the daily equity series. The main study checks 48 account paths across six complete instruments, four policies and two cost settings. It records 671 paired adjustments. The original [events](../evidence/unit-events.json.gz) and the exploratory [follow-up events](../evidence/duration-trace.json.gz) are separate. Replaying them cannot add paper time, change a position or submit an order.
 
 ```sh
-python3 -B unit_data.py
-python3 -B unit_study.py
-python3 -B unit_depth.py
-python3 -B carry_horizon.py
-python3 -B carry_page.py
+python3 -B research/unit/unit_data.py
+python3 -B research/unit/unit_study.py
+python3 -B research/unit/unit_depth.py
+python3 -B research/carry/carry_horizon.py
+python3 -B research/carry/carry_page.py
 ```

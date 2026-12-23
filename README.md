@@ -31,7 +31,7 @@ Use Python 3.12 or later. The reference environment was Homebrew Python 3.14. Th
 
 ```sh
 python3 -m unittest tests.test_risk -q
-python3 -c "import atlas, factor_view"
+python3 core/atlas.py --help
 ```
 
 Open [Snapshot.html](Snapshot.html) to inspect the saved paper dashboard. Study pages live in [`reports/`](reports/). The longer operator guide is [docs/README.md](docs/README.md).
@@ -47,10 +47,11 @@ A fresh clone cannot reproduce every historical check. The `evidence/` archive i
 | `reports/` | Interactive HTML research pages |
 | `Snapshot.html` | Saved paper dashboard |
 | `dashboard.html` | Local dashboard template |
-| `*.py` | Paper engine, research, risk, and report builders |
+| `core/` | Paper engine, risk, ledger, service, and shutdown tools |
+| `research/` | Study modules, grouped by market experiment |
 | `tests/` | Offline unit tests |
 | `requirements-*.txt` | Optional stream and testnet dependencies |
-| `*.command` | Local Mac shortcuts for the installed trial |
+| `scripts/` | Local Mac shortcuts for the installed trial |
 
 ## Research map
 

@@ -58,7 +58,7 @@ The new contracts test transfer across markets. The dates overlap earlier resear
 
 1. Every Sunday at 00 UTC, compute five indicators from 28 closed days. They measure the one-week and four-week price changes, daily volatility, the change in turnover and the largest daily log rise in the last week.
 2. Label a prior instrument week as a rally if its 04 UTC opening price rose by at least 5% by the following Sunday at 04 UTC. The most recent training label ends 164 hours before the decision. One weekly interval is still incomplete and stays out. The training pool expands from 22 to 26 weeks and then rolls forward.
-3. Find the 32 closest prior observations by squared distance in the five bounded indicators. Add the equivalent of 16 observations at the pooled rally rate and divide by 48. This shrinks estimates toward the recent base rate when neighbors happen to look unusually safe or risky. The [implementation](../squeeze_model.py) defines the exact transformations and tie order.
+3. Find the 32 closest prior observations by squared distance in the five bounded indicators. Add the equivalent of 16 observations at the pooled rally rate and divide by 48. This shrinks estimates toward the recent base rate when neighbors happen to look unusually safe or risky. The [implementation](../research/squeeze/squeeze_core/model.py) defines the exact transformations and tie order.
 4. Require four contracts with at least $2 million of average daily turnover over seven days. Divide a 12% short budget equally across eligible contracts. Leave each allocation in cash if the estimated probability is at least one third. No contract inherits the unused budget.
 5. Simulate execution at 04 UTC. The same-gross comparison spreads the remaining weekly target over all liquid contracts. Rounding, minimum orders, market movements and risk exits can cause realized exposures to differ.
 
@@ -76,17 +76,17 @@ The Sharpe calculation annualizes the mean of all 364 net daily returns divided 
 
 The [public candle interface](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint) and [public perpetuals interface](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/perpetuals) supplied the histories. The [download budget](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits) reserves capacity for operating workers. A separate daily query checks the selected markets against the turnover screen and six four-hour bars per day. Both queries share the same exchange source.
 
-The [model checker](../squeeze_check.py) independently reconstructs the timestamps, input vectors, training hashes, neighbor votes and target exposures. The [trade checker](../residual_check.py) follows the bar clock and the [cash checker](../basket_check.py) independently computes quantities and cash flows using decimal arithmetic. An [additional audit](../squeeze_audit.py) verifies rally classifications, forecast coverage and the dollars attributable to sizing and selection.
+The [model checker](../research/squeeze/squeeze_check.py) independently reconstructs the timestamps, input vectors, training hashes, neighbor votes and target exposures. The [trade checker](../research/residual/residual_check.py) follows the bar clock and the [cash checker](../research/basket/basket_check.py) independently computes quantities and cash flows using decimal arithmetic. An [additional audit](../research/squeeze/squeeze_audit.py) verifies rally classifications, forecast coverage and the dollars attributable to sizing and selection.
 
 Run the following offline from this directory with Python 3.14. The original study used Python 3.14.6. Replaying a published result checks it against the saved evidence. Changing a locked input stops verification.
 
 ```sh
 python3 -B -m unittest tests.test_squeeze_check tests.test_squeeze_score tests.test_squeeze_diagnostic
-python3 -B squeeze_data.py
-python3 -B squeeze_score.py
-python3 -B squeeze_audit.py
-python3 -B squeeze_diagnostic.py
-python3 -B squeeze_view.py check
+python3 -B research/squeeze/squeeze_data.py
+python3 -B research/squeeze/squeeze_score.py
+python3 -B research/squeeze/squeeze_audit.py
+python3 -B research/squeeze/squeeze_diagnostic.py
+python3 -B research/squeeze/squeeze_view.py check
 ```
 
 The [data receipt](../evidence/squeeze-coverage.json), [forecast and cash checks](../evidence/squeeze-audit.json) and [registered results](../evidence/squeeze-results.json) are readable JSON. The archive also contains compressed screening data, the original price and funding series, daily checks and the candidate’s complete decision and execution history. These files have no permission to alter the paper ledger or authorize live trading.

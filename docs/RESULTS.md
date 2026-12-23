@@ -102,7 +102,7 @@ The portfolio stopped after 12 round trips with −$65.20 per completed trade. T
 | [Matched controls](../evidence/controls.json) | Equal risk policy, paired bootstrap and attribution |
 | [Transfer protocol](../evidence/transfer-plan.json) and [result](../evidence/transfer-result.json) | Cross-market replication |
 
-Run `python3 atlas.py research`, `python3 attribution.py` and `python3 replication.py` in order. The compressed JSON files in `evidence/` contain the normalized research inputs and decision, funding and fill traces. The historical transfer module uses two internal instrument slots and relabels its trace back to SOL/XRP. It is excluded from the running agent.
+Run `python3 core/atlas.py research`, `python3 core/attribution.py` and `python3 core/replication.py` in order. The compressed JSON files in `evidence/` contain the normalized research inputs and decision, funding and fill traces. The historical transfer module uses two internal instrument slots and relabels its trace back to SOL/XRP. It is excluded from the running agent.
 
 ## Release conditions
 
@@ -144,7 +144,7 @@ The [exchange candles API](https://hyperliquid.gitbook.io/hyperliquid-docs/for-d
 
 The strict data check stopped on missing hourly funding events for both instruments on 2 July 2023 at 20:00, 23 August 2023 at 20:00, and 15 August 2024 at 13:00 UTC. I recorded a [coverage amendment](../evidence/early-coverage.json) before evaluating returns. The base scenario applies no cash flow at each absent event. Every affected bar carries an explicit missing-data mask. No published rate was inferred. I refit and reran all 64 combinations of the six unknown rates at plus or minus the [0.5% hourly funding cap](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding). The reported strategy return, Sharpe, drawdown and trade count were identical. Two missing hours precede evaluation and the third falls after the persistent risk halt. This incomplete dataset is excluded from release approval.
 
-[Full results](../evidence/early-report.json) · [Funding sensitivity](../evidence/early-sensitivity.json). Reproduce offline with `python3 blind.py` followed by `python3 early_data.py`. The first command preserves the historical calculations and the second verifies the coverage amendment and stress results. The archived source contains the original strict collector for provenance.
+[Full results](../evidence/early-report.json) · [Funding sensitivity](../evidence/early-sensitivity.json). Reproduce offline with `python3 core/blind.py` followed by `python3 research/other/early_data.py`. The first command preserves the historical calculations and the second verifies the coverage amendment and stress results. The archived source contains the original strict collector for provenance.
 
 ### Forward tracking
 
@@ -172,7 +172,7 @@ The historical paired portfolio briefly exceeded $4,600 gross on three marked oc
 
 ## Initial operating evidence
 
-The [frozen audit report](../evidence/initial-paper-audit.json) covers the ten BTC/ETH accounts through 18:37:29 UTC and three separate hedge accounts through 18:37:08 UTC on 20 December 2026. The [initial ledger export](../evidence/initial-paper.json.gz) contains recorded paper events and marks. It has no credentials or executable SQL. Run `python3 paper_snapshot.py` to reconstruct and verify both histories in memory. The ongoing trial uses its own private databases.
+The [frozen audit report](../evidence/initial-paper-audit.json) covers the ten BTC/ETH accounts through 18:37:29 UTC and three separate hedge accounts through 18:37:08 UTC on 20 December 2026. The [initial ledger export](../evidence/initial-paper.json.gz) contains recorded paper events and marks. It has no credentials or executable SQL. Run `python3 core/paper_snapshot.py` to reconstruct and verify both histories in memory. The ongoing trial uses its own private databases.
 
 | Recorded evidence | Outcome |
 | --- | --- |
@@ -217,13 +217,13 @@ On 20 December 2026 both paper systems crossed the 19:00 UTC settlement boundary
 | Outstanding funding obligations | 0 | 0 |
 | Coverage gaps | 0 | 0 |
 
-The [recovery record](../evidence/recovery-proof.json) binds the original extract and [subsequent events](../evidence/recovery-events.json.gz) to the hashes observed at installation. The primary drill recovered 15 fills and 26 account-level funding entries across 1.311 observed hours. Each HYPE account held equal quantities of 25.67 spot and short perpetual units after settlement. All recovered balances reconciled. Run `python3 recovery_replay.py` to repeat the exercise without the installed services.
+The [recovery record](../evidence/recovery-proof.json) binds the original extract and [subsequent events](../evidence/recovery-events.json.gz) to the hashes observed at installation. The primary drill recovered 15 fills and 26 account-level funding entries across 1.311 observed hours. Each HYPE account held equal quantities of 25.67 spot and short perpetual units after settlement. All recovered balances reconciled. Run `python3 core/recovery_replay.py` to repeat the exercise without the installed services.
 
 Synthetic failures also covered a missing recovery copy, a disk-full error, a source rollback over a stop, a crash between hedge legs, uncommitted writes, corrupted history and an incomplete first installation. They did not add time to the live paper record. The drill tested restoration into isolated databases. It did not destroy the running installation, fail over to another host or verify signed trading.
 
 ## Independent paper-time check
 
-At 20:56:22 UTC on 20 December 2026 the primary trial had **3.173 verified hours out of 720**. The [saved audit](../evidence/operating-audit.json) covers 195 market observations, 15 fills and 41 funding entries across ten simulated accounts. No intervals were excluded. The first 327 ledger rows match the recovery exercise. The [next 356 records](../evidence/operating-events.json.gz) include the 20:00 settlement and another worker reload. Run `python3 uptime_replay.py` from the source folder to reproduce the check offline.
+At 20:56:22 UTC on 20 December 2026 the primary trial had **3.173 verified hours out of 720**. The [saved audit](../evidence/operating-audit.json) covers 195 market observations, 15 fills and 41 funding entries across ten simulated accounts. No intervals were excluded. The first 327 ledger rows match the recovery exercise. The [next 356 records](../evidence/operating-events.json.gz) include the 20:00 settlement and another worker reload. Run `python3 core/uptime_replay.py` from the source folder to reproduce the check offline.
 
 The operating rule in the forward protocol excludes intervals touching either side of a stop or funding delay. In a separate synthetic test with 30 restarts, the verifier deducted six minutes for a gap and one for a feed error. In the full-size rehearsal, the verifier checked all 43,281 archived observations across ten accounts after a subsequent observation arrived. A separate stop marker then blocked publication. Both exercises used temporary databases and contributed zero real trial hours.
 
@@ -259,7 +259,7 @@ The clock credited 3.975 hours out of 720. The primary account showed +$11.17 ac
 
 The [earlier saved dashboard](../reports/PositionSnapshot.html) and [position statement](../evidence/position-statement.json) use the same paper checkpoint from 20 December 2026 at 21:24:38 UTC. The primary account had two open shorts, BTC at +$1.50 and ETH at −$0.28, after funding, fees and slippage. The combined marked result of +$1.22 excludes future exit costs. No position in that account had closed. This observation establishes accounting consistency only.
 
-The independent audit reproduced all 783 ledger records across the ten BTC/ETH accounts, including the [100 subsequent records](../evidence/position-events.json.gz) since the earlier checkpoint. It verified 3.644 hours from the start, with no gaps. The dashboard reload preserved the preceding ledger hash and frozen policy. Use `python3 position_replay.py` to reproduce the recorded statement offline. The running account continues beyond that observation.
+The independent audit reproduced all 783 ledger records across the ten BTC/ETH accounts, including the [100 subsequent records](../evidence/position-events.json.gz) since the earlier checkpoint. It verified 3.644 hours from the start, with no gaps. The dashboard reload preserved the preceding ledger hash and frozen policy. Use `python3 core/position_replay.py` to reproduce the recorded statement offline. The running account continues beyond that observation.
 
 ## Earlier test of the leading funding benchmark
 

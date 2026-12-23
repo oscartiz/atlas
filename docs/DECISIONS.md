@@ -26,8 +26,8 @@ Carry blend logged 24 decisions over 488 contract checks. Two led to orders. The
 
 1. **Rebuild the record.** The [previous statement](../evidence/position-statement.json) anchors the first 783 records. The [next 46 records and quote observations](../evidence/decision-events.json.gz) reconstruct the ledger in memory. The account statement, verified clock and forecast replay must agree on the final record hash. The first 26 observations predate policy enrollment. They are pinned through record 135 and identified separately.
 2. **Rebuild the forecasts.** The replay cuts the history at each decision date. The [additional four-hour bars](../evidence/decision-bars.json.gz) complete the source archive but occur after the model cutoff. The weekly search is rerun over 15 variants and the ten issued model records are compared with the registered implementation. This checkpoint contains one daily forecast cycle.
-3. **Check the learned values independently.** [A second implementation](../forecast_math.py) rebuilds the five learned models using a separate feature calculation and linear solver. It checks 90 ridge fits of 360 rows each and uses 89 reward days. The latest reward ends on 19 December at 04:00 UTC. Across 285 numerical comparisons, the largest absolute difference was 9.99 × 10⁻¹⁶ against a tolerance of 2 × 10⁻¹¹.
-4. **Reconstruct each decision.** [The action replay](../decision_path.py) checks targets, guard changes, exit state, sizing and order identity. Across 4,772 checks it also verifies when the worker should stay silent. It reuses the registered risk functions, so a common error in those functions could survive this comparison. [A separate cash audit](../paper_audit.py) reconciles execution depth, costs, inventory and funding with decimal arithmetic.
+3. **Check the learned values independently.** [A second implementation](../core/forecast_math.py) rebuilds the five learned models using a separate feature calculation and linear solver. It checks 90 ridge fits of 360 rows each and uses 89 reward days. The latest reward ends on 19 December at 04:00 UTC. Across 285 numerical comparisons, the largest absolute difference was 9.99 × 10⁻¹⁶ against a tolerance of 2 × 10⁻¹¹.
+4. **Reconstruct each decision.** [The action replay](../core/decision_path.py) checks targets, guard changes, exit state, sizing and order identity. Across 4,772 checks it also verifies when the worker should stay silent. It reuses the registered risk functions, so a common error in those functions could survive this comparison. [A separate cash audit](../core/paper_audit.py) reconciles execution depth, costs, inventory and funding with decimal arithmetic.
 
 ## Limits of the market record
 
@@ -42,8 +42,8 @@ The HYPE trial and separate forward studies have their own records. This replay 
 From the extracted `outputs/atlas` directory, run the following offline. The first command compares the reconstructed statement with the recorded one. The tests include altered signals, missing decisions, changed books and a simulated weekly rollover.
 
 ```sh
-python3 -B decision_snapshot.py
+python3 -B core/decision_snapshot.py
 python3 -B -m unittest tests.test_forecast_math tests.test_book_tape tests.test_decision_audit tests.test_decision_rollover tests.test_decision_review tests.test_decision_snapshot
 ```
 
-From the installed source directory, `python3 -B decision_audit.py` checks a fresh read-only copy of the running ledger. Compare `through`, `book_count` and `book_gaps` with the most recent dashboard review. The background review runs after the first three captures, then every six hours or when the primary model changes.
+From the installed source directory, `python3 -B core/decision_audit.py` checks a fresh read-only copy of the running ledger. Compare `through`, `book_count` and `book_gaps` with the most recent dashboard review. The background review runs after the first three captures, then every six hours or when the primary model changes.

@@ -71,8 +71,8 @@ The local worker [enrolled](../evidence/confidence-enrollment.json) at 19:21:39 
 
 ## Verification
 
-Run `python3 -B confidence_study.py` in the extracted package to replay the locked diagnostic. Run `python3 -B -m unittest tests.test_confidence tests.test_confidence_evidence tests.test_confidence_forward` for the formulas, all 636 outcomes against the original decision traces and a synthetic 90-day recording exercise. The synthetic run provides no paper time.
+Run `python3 -B research/confidence/confidence_study.py` in the extracted package to replay the locked diagnostic. Run `python3 -B -m unittest tests.test_confidence tests.test_confidence_evidence tests.test_confidence_forward` for the formulas, all 636 outcomes against the original decision traces and a synthetic 90-day recording exercise. The synthetic run provides no paper time.
 
-On the installed Mac, `python3 -B confidence_forward.py` independently replays published forecasts and outcomes against the verified paper ledger and rolling rate history. It cannot add observations. A missing scheduled forecast or outcome invalidates the comparison. No score authorizes promotion or capital.
+On the installed Mac, `python3 -B research/confidence/confidence_core/forward.py` independently replays published forecasts and outcomes against the verified paper ledger and rolling rate history. It cannot add observations. A missing scheduled forecast or outcome invalidates the comparison. No score authorizes promotion or capital.
 
 [Full diagnostic results](../evidence/confidence-result.json) · [Forecast and outcome records](../evidence/confidence-trace.json.gz) · [Portfolio research](RESULTS.md)

@@ -81,9 +81,9 @@ The simulator uses decimal arithmetic. The second calculation reconstructs eligi
 From the source folder, these commands run offline.
 
 ```sh
-python3 -B ioc_samples.py
-python3 -B ioc_score.py
-python3 -B ioc_view.py
+python3 -B research/ioc/ioc_samples.py
+python3 -B research/ioc/ioc_score.py
+python3 -B research/ioc/ioc_view.py
 python3 -B -m unittest tests.test_basket_ioc tests.test_ioc_check
 ```
 

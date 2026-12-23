@@ -63,23 +63,23 @@ The paired mean daily return advantage over **each** reference must have a posit
 Run these commands from the registered source on the installed Mac.
 
 ```sh
-python3 -B carry_service.py show
-python3 -B carry_service.py check
-python3 -B carry_forward.py verify
+python3 -B research/carry/carry_core/service.py show
+python3 -B research/carry/carry_core/service.py check
+python3 -B research/carry/carry_core/forward.py verify
 ```
 
 The login job is `local.atlas.hyperliquid.carry-research`. It normally exits between checks. A last exit code of zero and an advancing timestamp in `carry-state/latest.json` indicate normal polling. The displayed phase becomes stale after 15 minutes without an update or when a deadline passes without publication. The dashboard shows a compact summary. Full verification reconstructs forecasts from each historical prefix, recalculates mature reviews and exits unsuccessfully on missing observations or book request failures. A verification command cannot create a missing record.
 
 Keep this Mac awake, online and logged in during observation windows. The private worker and state directories are `carry-worker` and `carry-state` under `~/Library/Application Support/AtlasPaper/`. The state includes event files, publication receipts, reviews, the latest summary and error logs. Preserve them together. Local clock checks and linked hashes help detect corruption. They provide no independent timestamp or protection against a full rewrite.
 
-Use `python3 carry_service.py disable` to stop only this observer and `python3 carry_service.py start` to re-enable its retained installation. Missed windows remain missed. To stop paper positions, use the [13-account emergency procedure](STOP.md).
+Use `python3 research/carry/carry_core/service.py disable` to stop only this observer and `python3 research/carry/carry_core/service.py start` to re-enable its retained installation. Missed windows remain missed. To stop paper positions, use the [13-account emergency procedure](STOP.md).
 
 ## Offline checks
 
 ```sh
-python3 -B carry_proof.py
-python3 -B carry_rehearsal.py
-python3 -B carry_first.py
+python3 -B research/carry/carry_proof.py
+python3 -B research/carry/carry_core/rehearsal.py
+python3 -B research/carry/carry_first.py
 ```
 
 The first command verifies the 24 locked files, schedule, empty enrollment and saved checks. A [public-feed preflight](../evidence/carry-feed-check.json) matched 72 candles and 144 hourly funding rates for 19 December 2026 against previously archived data. The second command runs a [synthetic rehearsal](../evidence/carry-rehearsal.json) in a temporary directory through 361 scheduled events and three reviews. It deliberately supplies thin ENA quotes. The rehearsal checks replay consistency and rejection of an unqualified model. Both exercises earn zero paper hours and supply no future returns.

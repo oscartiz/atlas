@@ -87,12 +87,12 @@ The [market data](../evidence/residual-markets.json.gz), [weekly decisions and c
 Run these commands from the Atlas directory to verify the stored evidence and regenerate the interactive report. The commands below do not fetch data or place orders.
 
 ```sh
-python3 -B residual_search.py
-python3 -B residual_transfer.py
-python3 -B residual_score.py development
-python3 -B residual_score.py
-python3 -B residual_attribution.py
-python3 -B residual_depth.py
-python3 -B residual_sensitivity.py
-python3 -B residual_page.py
+python3 -B research/residual/residual_search.py
+python3 -B research/residual/residual_transfer.py
+python3 -B research/residual/residual_score.py development
+python3 -B research/residual/residual_score.py
+python3 -B research/residual/residual_core/attribution.py
+python3 -B research/residual/residual_depth.py
+python3 -B research/residual/residual_sensitivity.py
+python3 -B research/residual/residual_page.py
 ```

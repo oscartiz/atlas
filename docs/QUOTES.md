@@ -72,24 +72,24 @@ The login service `local.atlas.hyperliquid.quotes` uses a separate isolated proc
 Run these commands from the original installation on this Mac.
 
 ```sh
-python3 -B touch_service.py show
-python3 -B touch_service.py check
-python3 -B touch_service.py verify
+python3 -B research/touch/touch_core/service.py show
+python3 -B research/touch/touch_core/service.py check
+python3 -B research/touch/touch_core/service.py verify
 ```
 
-The initial check needs at least one committed batch. After login or restart, allow time for the feed to connect. The check reconstructs up to twelve recent batches. Verification checks the installed source, client files, schedule and full retained chain. Use `python3 -B touch_service.py disable` to stop only this observer and `python3 -B touch_service.py start` to resume it. Neither command stops paper positions. The observer cannot protect the account during sleep, loss of connectivity or a service failure.
+The initial check needs at least one committed batch. After login or restart, allow time for the feed to connect. The check reconstructs up to twelve recent batches. Verification checks the installed source, client files, schedule and full retained chain. Use `python3 -B research/touch/touch_core/service.py disable` to stop only this observer and `python3 -B research/touch/touch_core/service.py start` to resume it. Neither command stops paper positions. The observer cannot protect the account during sleep, loss of connectivity or a service failure.
 
 ## Reproduce the evidence offline
 
 Use Python 3.12 or later from the included source folder. The offline commands require only the standard library. Do not run a collector or install a second copy to reproduce the study.
 
 ```sh
-python3 -B touch_proof.py
-python3 -B touch_view.py check
-python3 -B touch_delay.py
-python3 -B touch_cost.py
-python3 -B delay_view.py
-python3 -B touch_hour.py
+python3 -B research/touch/touch_proof.py
+python3 -B research/touch/touch_view.py check
+python3 -B research/touch/touch_delay.py
+python3 -B research/touch/touch_cost.py
+python3 -B research/other/delay_view.py
+python3 -B research/touch/touch_hour.py
 python3 -B -m unittest tests.test_touch_feed tests.test_touch_exit tests.test_touch_tape tests.test_touch_transport tests.test_touch_delay tests.test_touch_cost
 ```
 

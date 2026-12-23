@@ -79,11 +79,11 @@ The execution reader checks decisions, limits, costs and hourly inventory agains
 Use Python 3.12 or later in the extracted source directory. The code checks the frozen inputs and decision records. These commands do not call the exchange or add trial hours.
 
 ```sh
-python3 -B spread_data.py
-python3 -B spread_study.py bridge
-python3 -B spread_study.py
-python3 -B spread_analysis.py
-python3 -B spread_page.py
+python3 -B research/spread/spread_data.py
+python3 -B research/spread/spread_study.py bridge
+python3 -B research/spread/spread_study.py
+python3 -B research/spread/spread_analysis.py
+python3 -B research/spread/spread_page.py
 python3 -B -m unittest tests.test_spread tests.test_spread_check tests.test_spread_analysis
 ```
 
