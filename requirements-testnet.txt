@@ -1,0 +1,2 @@
+# Only required to use the isolated testnet gateway. Paper runs without it.
+hyperliquid-python-sdk==0.24.1

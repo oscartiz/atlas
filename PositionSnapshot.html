@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Atlas · Hyperliquid paper trading</title>
+<style>
+:root{
+  color-scheme:light; --ink:#132335; --dim:#586a79; --quiet:#71808b; --line:#dce3e8;
+  --green:#007562; --mint:#8ef4ce; --red:#b73937; --amber:#92550d; --base:#f3f6f8;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--base);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:default;opacity:.5}
+a{color:inherit;text-decoration:none}
+a:hover,button:hover:not(:disabled){text-decoration:underline}
+:focus-visible{outline:3px solid #439aff;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(26px,2.7vw,33px);letter-spacing:-.045em;font-weight:650;line-height:1.2}
+h2{font-size:18px;letter-spacing:-.027em;font-weight:630}
+h3{font-size:15px;font-weight:600}
+small,.small,dt{font-size:12px;color:var(--dim)}
+.mono,code,time{font-family:var(--mono);font-size:12px}
+.up{color:var(--green)} .down{color:var(--red)} .dim{color:var(--dim)}
+.flex,.between,.brand,nav,.group,.pill,.status{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between;flex-wrap:wrap}
+.wrap{width:min(1336px,93%);margin:auto}
+header{background:#101f31;color:white}
+header .wrap{display:flex;align-items:center;gap:42px;min-height:68px}
+.brand{font-size:24px;font-weight:650;letter-spacing:-.04em;line-height:1;gap:9px}
+.brand svg{width:34px;height:34px}
+nav{gap:28px;color:#d0d9e2;font-size:13px;font-weight:500}
+nav a:hover{color:white}
+header .right{display:flex;align-items:center;gap:17px;margin-left:auto}
+header .mode{color:var(--mint);display:flex;align-items:center;gap:7px;font-weight:550;font-size:13px}
+.mode:before,.status:before{content:"";display:block;width:7px;height:7px;background:currentColor;border-radius:50%}
+.stop{color:#ffd5cc;border:1px solid #815956;padding:7px 11px;border-radius:7px;font-size:12px;font-weight:550;display:flex;gap:7px;align-items:center}
+.stop svg{width:14px;height:14px}
+main{padding-block:29px}
+.title{margin-bottom:20px;align-items:flex-end}
+.eyebrow{text-transform:uppercase;font-size:11px;font-weight:650;letter-spacing:.115em;color:var(--dim);margin-bottom:6px}
+.status{font-size:13px;gap:7px;font-weight:550;justify-content:flex-end}
+.status[data-level="ok"]{color:var(--green)}
+.status[data-level="bad"]{color:var(--red)}
+.status[data-level="stale"]{color:var(--amber)}
+#timestamp{display:block;margin-top:3px;color:var(--dim)}
+#warning{border:1px solid #ecc790;border-radius:10px;background:#fff6e8;color:#824609;padding:12px 16px;margin-bottom:16px;overflow-wrap:anywhere}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 4px #11263a03;min-width:0}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:21px 0}
+.metric{padding:0 clamp(15px,2vw,30px);min-width:0;display:flex;flex-direction:column;gap:4px}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric p{font-size:13px;color:var(--dim);font-weight:500}
+.metric strong{font-size:clamp(22px,2.18vw,31px);letter-spacing:-.04em;font-weight:580;overflow-wrap:anywhere}
+.metric small{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px}
+.metric b{font-weight:580}
+.overview{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(310px,1fr);gap:16px;margin-top:16px}
+.pad{padding:21px 23px}
+.head{padding:19px 23px 16px}
+.head .small,.meta{margin-top:4px}
+.group{background:#edf1f4;padding:3px;gap:2px;border-radius:8px}
+.group button{font-size:12px;font-weight:550;color:var(--dim);padding:6px 12px;border-radius:6px}
+.group button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #22314322}
+.chart{display:flex;flex-direction:column}
+.legend{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:12px;min-height:23px;padding:0 23px}
+.legend button{display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}
+.legend button::before{content:"";width:15px;flex:none;height:3px;background:var(--c);border-radius:3px}
+.legend [aria-pressed="false"]{opacity:.65;text-decoration:line-through}
+.legend span{font-family:var(--mono);font-size:11px;color:var(--dim)}
+#plot{position:relative;margin:6px 17px 0;min-height:244px;flex:1;touch-action:pan-y}
+#plot svg{position:absolute;inset:0;display:block;font:11px var(--mono)}
+#hint{position:absolute;pointer-events:none;max-width:80%;box-shadow:0 4px 16px #111e3040;background:#132337f5;color:white;border-radius:8px;font-size:12px;padding:10px 13px;overflow-wrap:anywhere;z-index:1}
+#hint time{font-size:11px;color:#c6d1de;display:block;margin-bottom:4px}
+#hint div{display:flex;justify-content:space-between;gap:18px}
+#hint i{font-style:normal}
+#chartFoot{border-top:1px solid var(--line);padding:13px 23px;color:var(--dim);font-size:12px}
+#progress{font-size:12px;color:var(--dim);font-weight:550}
+.track{height:6px;background:#e7ecef;border-radius:5px;margin:14px 0 7px;overflow:hidden}
+.track div{height:100%;background:#149580}
+#checks{list-style:none;padding:0;margin:0 0 8px}
+#checks li{display:flex;align-items:baseline;gap:10px;padding:10px 0}
+#checks li+li{border-top:1px solid #ecf0f2}
+#checks li b{font-size:13px;font-weight:560}
+#checks li small{display:block;overflow-wrap:anywhere}
+.icon{font-size:11px;display:inline-flex;align-items:center;justify-content:center;background:#e3f7ef;color:var(--green);width:17px;height:17px;border-radius:50%;flex:none;font-weight:bold}
+.icon.wait{background:#fff0d9;color:var(--amber)}
+.coverage{background:#f3f6f8;color:var(--dim);padding:10px 12px;border-radius:8px;font-size:12px}
+.coverage .track{margin:8px 0 0;background:#dbe4eb}
+.coverage small{display:block;font-size:11px;line-height:1.4;margin-top:7px}
+.heading{margin:28px 0 13px;align-items:baseline}
+.heading h2{font-size:21px}
+#model{overflow-wrap:anywhere}
+#markets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.market h3{font-size:18px;letter-spacing:-.02em}
+.market .price{font-size:21px;letter-spacing:-.035em;font-weight:600}
+.symbol{color:white;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-weight:630;background:var(--ink);font-size:19px}
+.btc{background:#ee9423}.eth{background:#576ab5}
+.pill{display:inline-flex;justify-content:center;padding:4px 9px;font-size:11px;font-weight:600;border-radius:6px;background:#edf1f4;color:#405164;text-transform:uppercase;letter-spacing:.04em}
+.pill.up{background:#e0f7ed;color:var(--green)}
+.pill.down{background:#fcebea;color:var(--red)}
+.market dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;border-top:1px solid var(--line);padding-top:15px;margin-top:16px}
+.market dl .liq{grid-column:1/-1;display:flex;gap:10px;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+.liq dd{text-align:right;flex:none}
+dd{font-weight:540;margin-top:3px;overflow-wrap:anywhere}
+.signal{margin-top:17px;border-radius:9px;padding:12px 14px;background:#f4f7f9;font-size:13px}
+.signal p{margin-top:8px;color:#364959;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;white-space:nowrap}
+th,td{padding:12px 14px}
+td{border-top:1px solid #e7ecef}
+th{background:#f5f8fa;color:var(--dim);font-weight:530;font-size:12px}
+th:first-child,td:first-child{text-align:left;padding-left:23px}
+th:last-child,td:last-child{padding-right:23px}
+tbody tr:last-child td{padding-bottom:15px}
+tbody tr:hover{background:#f5fafa}
+tr.selected{background:#effaf7}
+.selected .pill{margin-left:10px;background:#daf2eb;color:var(--green)}
+.link{color:var(--green);font-weight:560;font-size:13px}
+.note{padding:13px 23px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+#validation{padding:16px 23px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 30px}
+#validation .small{flex-basis:100%}
+#validation dl{display:contents}
+#research,#activity,#shadow,#cohort,#hedge,#calibration,#carry{margin-top:18px}
+#carryProgress{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr));gap:12px;padding:0 23px 17px}
+#carryProgress div{background:#f4f7f9;border-radius:9px;padding:13px 15px}
+#carryProgress b{display:block;font-size:19px;letter-spacing:-.02em;margin-top:3px}
+#carryDetails{padding:12px 23px;border-top:1px solid var(--line)}
+#calibration .note p+p{margin-top:5px}
+#calibration .scale{display:inline-block;position:relative;width:clamp(90px,18vw,230px);height:9px;vertical-align:middle;background:#edf1f4;border-radius:2px}
+#calibration .scale b{display:block;background:#53b7a3;height:100%;border-radius:2px}
+#calibration .scale i{position:absolute;top:-4px;width:3px;height:17px;background:#132335;border-radius:1px}
+#calibration .key{display:inline-block;width:10px;height:8px;background:#53b7a3;margin-inline:3px}
+#calibration .key.line{width:3px;height:12px;vertical-align:middle;background:#132335}
+#calNow{margin:0 23px 15px;font-size:13px;overflow-wrap:anywhere}
+#calNow p+p{margin-top:6px}
+#recovery{margin-top:18px}
+#recoveryRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;padding:0 23px 18px}
+#recoveryRows article{background:#f4f7f9;border-radius:9px;padding:15px}
+#recoveryRows .mono{overflow-wrap:anywhere}
+#recoveryRows p{margin-top:9px}
+#cohort{overflow-wrap:anywhere}
+#cohortSummary{display:grid;grid-template-columns:1.45fr repeat(3,1fr);gap:15px 24px;margin:0 23px 17px}
+#cohortSummary .track{margin:9px 0 3px}
+#cohortSummary dd{font-size:14px}
+#cohortIssues{padding:12px 16px;margin:0 23px 16px;border-radius:8px;background:#fff2e2;color:#844807;font-size:13px}
+#cohortIssues ul{margin:5px 0 0;padding-left:18px}
+#cohort .note p+p{margin-top:5px}
+#cohortResults td:first-child small{display:block;margin-top:2px}
+#cohortResults td:last-child{white-space:normal;min-width:128px;max-width:265px}
+#cohortResults td:last-child small{display:block;margin-top:3px}
+#activity .scroll{max-height:440px}
+#byPosition{max-height:440px}
+#positionBreakdown{margin-top:16px}
+#positionBreakdown .head{flex-wrap:wrap;gap:12px}
+#activity thead{position:sticky;top:0}
+#activity .left{text-align:left}
+.message{white-space:normal;min-width:250px;overflow-wrap:anywhere}
+.empty{text-align:center;padding:30px 18px;color:var(--dim);font-size:13px}
+#plot .empty{position:absolute;inset:0;display:grid;place-content:center;gap:5px}
+.empty b{font-weight:580;color:var(--ink)}
+footer{color:var(--dim);font-size:12px;padding-bottom:25px}
+dialog{border:1px solid var(--line);border-radius:14px;color:inherit;width:min(465px,94%);max-height:92dvh;padding:clamp(17px,5vw,25px)}
+dialog::backdrop{background:#0d192c88}
+dialog code{background:#172a3a;color:#ecf6f7;display:block;padding:12px;border-radius:7px;margin:12px 0;overflow-wrap:anywhere}
+#stopGroups{margin:18px 0 12px;border-block:1px solid var(--line)}
+#stopGroups>div{padding:11px 0;display:flex;justify-content:space-between;gap:12px}
+#stopGroups>div+div{border-top:1px solid var(--line)}
+#stopGroups>div>div+div{text-align:right}
+#stopGroups small{display:block;margin-top:2px}
+dialog p{margin-top:11px;color:var(--dim)}
+dialog form{text-align:right;margin-top:22px}
+dialog form button{padding:8px 18px;border-radius:7px;background:var(--ink);color:#fff}
+@media(max-width:960px){
+  #cohortSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header .wrap{gap:24px} nav{gap:16px}
+  .overview{grid-template-columns:1fr}
+  #checks{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  #checks li+li{border:0}
+  .market dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  #calibration td:nth-child(3){grid-column:span 2}
+  #calibration .scale{width:100%;max-width:300px}
+  #calNow{margin-inline:17px}
+  header .wrap{flex-wrap:wrap;gap:12px;padding:15px 0 12px}
+  nav{order:3;width:100%;justify-content:space-between;border-top:1px solid #354354;padding-top:11px}
+  .brand{font-size:22px}.brand svg{width:29px;height:29px}
+  header .right{gap:11px}
+  .title{align-items:start;flex-direction:column;gap:12px}
+  .status{justify-content:flex-start}#timestamp{font-size:11px}
+  #metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+  .metric{padding:15px;gap:3px}
+  .metric:nth-child(3){border-left:0}
+  .metric:nth-child(n+3){border-top:1px solid var(--line)}
+  #markets{grid-template-columns:1fr}
+  .market dl{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pad,.head{padding:17px}
+  .legend,.note,#chartFoot{padding-inline:17px}
+  #plot{margin-inline:9px}
+  #checks{display:block}#checks li+li{border-top:1px solid #ecf0f2}
+  .small,small,dt,.metric p{font-size:12px}
+  .group button{padding:6px 10px}
+  main{padding-block:22px}
+  .heading{margin-top:22px}
+  #validation{padding:15px 17px}
+  #cohortSummary,#cohortIssues{margin-inline:17px}
+  #cohortResults td:last-child{grid-column:1/-1;max-width:none}
+  table,tbody{display:block}
+  thead{position:absolute!important;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:left;gap:11px 12px;padding:14px 17px;border-top:1px solid var(--line)}
+  tbody tr td,tbody tr td:first-child,tbody tr td:last-child,tbody tr:last-child td{padding:0;border-top:0;min-width:0;overflow-wrap:anywhere;white-space:normal}
+  td:before{display:block;content:attr(data-label);margin-bottom:3px;color:var(--dim);font-size:11px}
+  td:first-child{grid-column:1/-1}
+  td:first-child:before,#ledger .message:before{display:none}
+  #ledger .message{grid-column:1/-1}
+  #ledger[data-tab="events"] tr{grid-template-columns:auto auto 1fr}
+  #ledger[data-tab="events"] td:first-child{grid-column:auto}
+  #ledger[data-tab="events"] td:before{display:none}
+  #ledger time{font-size:11px}
+  #ledger .pill{font-size:10px}
+}
+@media(max-width:480px){
+  .market dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart .head .between{align-items:flex-start}
+  .stop{padding:6px 8px}.stop svg{display:none}
+  .metric{padding:13px}.metric strong{font-size:20px}
+  nav,header .mode{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Atlas home">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M3 33 18 6h5l15 27H24l-4-7-4 7H3Z" stroke="#8ef4ce" stroke-width="3" stroke-linejoin="round"/><path d="M13 33 24 14" stroke="#8ef4ce" stroke-width="3"/></svg>Atlas
+    </a>
+    <nav aria-label="Sections"><a href="#overview">Overview</a><a href="#market">Markets</a><a href="#research">Research</a><a href="#activity">Activity</a></nav>
+    <div class="right">
+      <div class="mode">Paper only</div>
+      <button class="stop" id="stopHelp" aria-haspopup="dialog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 1 6 0 4 4v6l-4 4H5l-4-4V5z"/><path d="M6 5v6M10 5v6"/></svg>How to halt</button>
+    </div>
+  </div>
+</header>
+<main id="overview" class="wrap">
+  <div class="between title">
+    <div><div class="eyebrow">Hyperliquid · Perpetuals</div><h1>Paper portfolio</h1></div>
+    <div role="status"><div class="status" id="state">Checking feed</div><time id="timestamp"></time></div>
+  </div>
+  <div id="warning" hidden role="alert"></div>
+  <div class="panel" id="metrics"></div>
+  <div class="overview">
+    <section class="panel chart" id="performance">
+      <div class="head">
+        <div class="between">
+          <h2>Performance</h2>
+          <div class="group" aria-label="Chart series" role="group">
+            <button id="paper">Paper</button><button id="holdout">Holdout</button>
+          </div>
+        </div>
+        <p id="chartSub" class="small"></p>
+      </div>
+      <div id="legend" class="legend"></div>
+      <div id="plot" tabindex="0" role="group" aria-label="Equity chart. Use left and right arrows to inspect observations.">
+        <svg width="100%" height="100%" aria-hidden="true"></svg><div id="hint" role="status" hidden></div>
+      </div>
+      <p id="chartFoot"></p>
+    </section>
+    <section class="panel pad">
+      <div class="between"><h2>Live readiness</h2><span id="progress"></span></div>
+      <div class="track"><div id="passed"></div></div>
+      <ul id="checks"></ul>
+      <div class="coverage">
+        <div class="between"><span id="hourLabel">Paper trading</span><b id="covered"></b></div>
+        <div class="track"><div id="hours"></div></div>
+        <small id="auditNote"></small>
+      </div>
+    </section>
+  </div>
+  <section id="market">
+    <div class="between heading"><h2>Market signals</h2><span class="small">Model &nbsp;<span class="mono" id="model"></span></span></div>
+    <div id="markets"></div>
+    <div class="panel">
+      <div class="between head"><h2>Paper positions</h2><span id="count" class="small"></span></div>
+      <div class="scroll" id="positions"></div>
+    </div>
+    <div class="panel" id="positionBreakdown">
+      <div class="between head">
+        <div><h2>Net by position</h2><p id="pnlSummary" class="small"></p></div>
+        <div class="group" role="group" aria-label="Position status">
+          <button id="openPnl" aria-pressed="true">Open</button>
+          <button id="closedPnl" aria-pressed="false">Closed</button>
+        </div>
+      </div>
+      <div class="scroll" id="byPosition"></div>
+      <p class="note" id="pnlNote"></p>
+    </div>
+  </section>
+  <section id="research" class="panel">
+    <div class="between head">
+      <div><h2>Historical replay · hourly risk checks</h2><p class="small" id="study"></p></div>
+      <button class="link" id="compare">Compare curves ↑</button>
+    </div>
+    <div id="results" class="scroll"></div>
+    <div id="validation" hidden></div>
+    <p class="note">Corrected replay with hourly risk checks and funding valued at hourly perp closes. The earlier four-hour replay missed a midnight stop. Both use the same dates. Expectancy is net profit per completed trade.</p>
+  </section>
+  <section id="calibration" class="panel" aria-labelledby="calTitle" hidden>
+    <div class="between head">
+      <div><h2 id="calTitle">Signal reliability</h2><p id="calCaption" class="small"></p></div>
+      <div class="group" role="group" aria-label="Signal reliability period">
+        <button id="calHistory" aria-pressed="true">Historical</button>
+        <button id="calForward" aria-pressed="false">Forward</button>
+      </div>
+    </div>
+    <div id="calNow"></div>
+    <div id="calTable" class="scroll"></div>
+    <div class="note"><p id="calScore"></p>
+      <p>Each signal is tested over 24 hours with funding, two taker fees and assumed slippage.
+      The abstention row shows what the unused direction would have earned.
+      These estimates cannot change positions.</p>
+    </div>
+  </section>
+  <section id="cohort" class="panel" aria-labelledby="cohortTitle" hidden>
+    <div class="between head">
+      <div><h2 id="cohortTitle">Matched paper review</h2><p class="small" id="cohortIntro"></p></div>
+      <span class="pill" role="status" id="cohortPhase"></span>
+    </div>
+    <dl id="cohortSummary">
+      <div><dt>Valid days</dt><dd id="cohortDays"></dd><div class="track" aria-hidden="true"><div id="cohortBar"></div></div><small id="cohortElapsed"></small></div>
+      <div><dt>Common start · UTC</dt><dd id="cohortStart"></dd></div>
+      <div><dt>Day 30 · Interim only</dt><dd id="cohortInterim"></dd></div>
+      <div><dt>Day 90 · Final scoring</dt><dd id="cohortEnd"></dd></div>
+    </dl>
+    <div id="cohortIssues" hidden></div>
+    <div id="cohortResults" class="scroll" tabindex="0" role="region" aria-label="Matched paper results by strategy"></div>
+    <div class="note">
+      <p>Models and benchmarks share the same paper limits and scoring dates. The stress return keeps fills fixed and deducts extra fees and slippage. A dash means no result is available.</p>
+      <p>No score authorizes live trading. <span id="cohortMeta"></span></p>
+    </div>
+  </section>
+  <section id="shadow" class="panel" hidden>
+    <div class="between head"><div><h2>Lifetime paper accounts</h2><p class="small" id="trial"></p></div></div>
+    <div id="mirrors" class="scroll"></div>
+    <p class="note">Each account starts with its own simulated $10,000. Start times differ. Compare returns over matching dates. Sharpe appears after ten daily returns. Discovery stays flat unless the weekly candidate passes validation. No automatic promotion.</p>
+  </section>
+  <section id="recovery" class="panel" hidden aria-labelledby="recoveryTitle">
+    <div class="head"><h2 id="recoveryTitle">Recovery copies</h2>
+      <p class="small">Each worker checks its saved history before the next observation.</p></div>
+    <div id="recoveryRows"></div>
+    <p class="note">These copies share this Mac’s storage. Matching records confirm the latest replicated checkpoint. A full restore drill replays earlier records and checks balances.</p>
+  </section>
+  <section id="hedge" class="panel" hidden aria-labelledby="hedgeTitle">
+    <div class="between head">
+      <div><h2 id="hedgeTitle">HYPE funding study</h2><p class="small" id="hedgeAsOf"></p></div>
+      <span id="hedgeHealth" class="pill"></span>
+    </div>
+    <div id="hedgeTable" class="scroll"></div>
+    <p class="note">Separate paper experiment · $10,000 per account. Spot and short perpetual fills use successive book snapshots. Any unhedged amount blocks entries and schedules an unwind. These results are excluded from the matched review.</p>
+  </section>
+  <section id="carry" class="panel" hidden aria-labelledby="carryTitle">
+    <div class="between head">
+      <div><h2 id="carryTitle">Funding forecasts · forward test</h2><p class="small" id="carryDates"></p></div>
+      <span class="pill" role="status" id="carryState"></span>
+    </div>
+    <div id="carryProgress"></div>
+    <div id="carryEvidence" class="scroll"></div>
+    <p id="carryDetails" class="small"></p>
+    <p class="note">Research only. The rule discounts 28 days of projected funding when past liquidity suggests an early exit. Quotes check depth for each $1,700 leg. The study cannot place orders or earn paper hours.</p>
+  </section>
+  <section id="activity" class="panel">
+    <div class="between head">
+      <h2>Activity</h2>
+      <div class="group" aria-label="Activity to show" role="group">
+        <button id="events" aria-pressed="true">Event log</button><button id="fills" aria-pressed="false">Fills</button>
+      </div>
+    </div>
+    <div id="ledger" class="scroll"></div>
+  </section>
+</main>
+<footer class="wrap between">
+  <span>Atlas · Simulated trades only · All times UTC</span><a href="#top">Back to top ↑</a>
+</footer>
+<dialog id="instructions" aria-labelledby="guide">
+  <h2 id="guide">Halt paper trading</h2>
+  <p>Run this command from the original Atlas folder on the host Mac. It stops new entries in both studies.</p>
+  <code>python3 emergency.py halt</code>
+  <div id="stopGroups" aria-live="polite"></div>
+  <p id="stopNote" class="small"></p>
+  <p>Keep both workers running. They need fresh quotes and enough depth to exit. Verify all 13 accounts after the next observation.</p>
+  <code>python3 emergency.py verify</code>
+  <p class="small">Only a successful verification confirms the stop. This monitor is read-only. HYPE stops have no resume command.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script>
+"use strict";
+const snapshot = {"calibration":{"days":0,"head":"0de3d52a98fb431767edc45a2acd41c255c0d0672bb743a8f898610becc93545","historical":{"active":{"brier":0.25174538196389096,"expected":-0.0005160890447633346,"improvement":-0.00035376502947720434,"mean":-0.00111677164793965,"n":213,"predicted":0.46601472041465714,"reference":0.25139161693441375,"win_rate":0.4507042253521127,"wins":96},"bands":[{"brier":0.2515374804643009,"expected":-0.0011538582728536106,"improvement":-0.0011922541419143173,"mean":0.00037732346026218843,"n":105,"predicted":0.4745305087741276,"reference":0.2503452263223866,"win_rate":0.4857142857142857,"wins":51},{"brier":0.24139723633722693,"expected":-0.0032574469863632526,"improvement":0.003634798525953803,"mean":-0.005778653356060164,"n":64,"predicted":0.4226826028292363,"reference":0.24503203486318073,"win_rate":0.390625,"wins":25},{"brier":0.25528324232472976,"expected":0.0006433459244841252,"improvement":-0.0041151991864391,"mean":0.0010959177693295038,"n":71,"predicted":0.49863584762751745,"reference":0.25116804313829066,"win_rate":0.4647887323943662,"wins":33},{"brier":0.2570158080470568,"expected":0.0006778471789010896,"improvement":-0.0002025630090065622,"mean":0.0006942473353116701,"n":78,"predicted":0.471875688278168,"reference":0.25681324503805025,"win_rate":0.48717948717948717,"wins":38}],"improvement_95":[-0.004190826386029563,0.0035050848431426277],"kept":{"brier":0.25622423444498127,"expected":0.00327928241572407,"improvement":-0.00946191282021297,"mean":-0.016364014143531985,"n":39,"predicted":0.5271897284019138,"reference":0.2467623216247683,"win_rate":0.358974358974359,"wins":14}},"horizon":90,"issued":0,"issues":[],"latest":null,"observed":{"active":{"brier":null,"expected":null,"improvement":null,"mean":null,"n":0,"predicted":null,"reference":null,"win_rate":null,"wins":0},"bands":[{"brier":null,"expected":null,"improvement":null,"mean":null,"n":0,"predicted":null,"reference":null,"win_rate":null,"wins":0},{"brier":null,"expected":null,"improvement":null,"mean":null,"n":0,"predicted":null,"reference":null,"win_rate":null,"wins":0},{"brier":null,"expected":null,"improvement":null,"mean":null,"n":0,"predicted":null,"reference":null,"win_rate":null,"wins":0},{"brier":null,"expected":null,"improvement":null,"mean":null,"n":0,"predicted":null,"reference":null,"win_rate":null,"wins":0}],"kept":{"brier":null,"expected":null,"improvement":null,"mean":null,"n":0,"predicted":null,"reference":null,"win_rate":null,"wins":0}},"phase":"scheduled","start":1797825600000,"trading_enabled":false},"carry":{"approved_for_trading":false,"coins":["BTC","ETH","SOL","PUMP","ENA","XPL"],"days":0,"end":1813363200000,"failures":0,"forecasts":{},"horizon":180,"issued":0,"issues":[],"latest":null,"next":["000-forecast",1797814800000,1797824700000],"phase":"scheduled","reviews":[],"samples":0,"start":1797811200000,"study":"eb06a01539791dd46c2d885692a905c28812095cad8372d7d1fec31afe942941","trading_enabled":false,"updated":1797801835614,"usable":{"BTC":0,"ENA":0,"ETH":0,"PUMP":0,"SOL":0,"XPL":0}},"cohort":{"approved_for_trading":false,"asof":1797801903443,"days":0,"elapsed":0,"end":1805587200000,"errors":[],"horizon":90,"id":"66600f105136f826b9f22f5f1293e441cec24dbde89c272403be4bfe2b1253c0","interim":1800403200000,"phase":"scheduled","rows":[],"start":1797811200000},"contribution":{"asof":1797801878521,"closed":[],"closed_count":0,"closed_known_net":0.0,"head":"2941df4c3e04f123764411bb3e9f66245a8f86cde212e2e8357b75c214c4f3b9","known_net":1.2239431587548462,"net":1.2239431587548462,"ok":true,"open":[{"closed":null,"coin":"BTC","fees":0.33741393823169996,"fills":1,"funding":0.0374838106125,"known_net":1.5009314983807338,"net":1.5009314983807338,"opened":1797788760975,"opening_model":"0194d7af1500a687","opening_ref":"5527523d624f34020b39a2b0","pending":0,"price_pnl":1.899555,"qty":-0.01603,"settlements":4,"side":"short","slippage":0.0986933740000663},{"closed":null,"coin":"ETH","fees":0.22489374087675,"fills":1,"funding":0.0204767862508824,"known_net":-0.2769883396258876,"net":-0.2769883396258876,"opened":1797788760975,"opening_model":"0194d7af1500a687","opening_ref":"d8d3207e6fd70fe454b2f852","pending":0,"price_pnl":0.01613,"qty":-0.3226,"settlements":4,"side":"short","slippage":0.08870138500001998}],"open_count":2,"open_known_net":1.2239431587548462,"paper_only":true,"pending":0},"covered_hours":3.643762777777778,"curve":[{"equity":10000.0,"t":1797788760974},{"equity":9999.20210756189,"t":1797788760975},{"equity":9999.596242561893,"t":1797788875959},{"equity":9999.618824561892,"t":1797788901055},{"equity":10000.100424561891,"t":1797788960140},{"equity":10000.617350561892,"t":1797789020267},{"equity":10000.494722561893,"t":1797789080609},{"equity":10000.18895256189,"t":1797789140798},{"equity":10000.333422561891,"t":1797789167810},{"equity":10000.114454561892,"t":1797789224336},{"equity":10000.75502856189,"t":1797789284394},{"equity":10000.429802561892,"t":1797789344885},{"equity":10001.635452561892,"t":1797789410612},{"equity":10001.38155856189,"t":1797789466059},{"equity":10001.684142561891,"t":1797789525774},{"equity":10001.330682561891,"t":1797789585564},{"equity":10001.153527636967,"t":1797789646815},{"equity":10001.930819636966,"t":1797789705807},{"equity":10001.876677636967,"t":1797789766125},{"equity":10001.192639636967,"t":1797789826029},{"equity":10002.294254636967,"t":1797789886241},{"equity":10001.894907636966,"t":1797789946398},{"equity":10002.733870636966,"t":1797789993518},{"equity":10001.677096636968,"t":1797790053475},{"equity":10001.640427636967,"t":1797790112690},{"equity":10001.335457636967,"t":1797790173084},{"equity":10002.235937636966,"t":1797790233364},{"equity":10001.319427636967,"t":1797790292409},{"equity":10001.126667636967,"t":1797790352056},{"equity":10001.545247636966,"t":1797790412297},{"equity":10001.111437636968,"t":1797790472554},{"equity":10001.092604636968,"t":1797790532715},{"equity":10000.964967636966,"t":1797790593005},{"equity":10001.977257636967,"t":1797790653847},{"equity":10002.234737636967,"t":1797790713180},{"equity":10001.878751636967,"t":1797790773431},{"equity":10001.400177636968,"t":1797790833634},{"equity":10000.982597636967,"t":1797790894253},{"equity":10001.352487636967,"t":1797790954149},{"equity":10001.336057636967,"t":1797791014255},{"equity":10002.139957636966,"t":1797791074340},{"equity":10002.139757636967,"t":1797791134640},{"equity":10001.898507636966,"t":1797791188329},{"equity":10001.432437636968,"t":1797791248185},{"equity":10001.580113636966,"t":1797791308659},{"equity":10001.795475636967,"t":1797791368277},{"equity":10001.978457636968,"t":1797791428613},{"equity":10002.220710636966,"t":1797791488818},{"equity":10002.670147636967,"t":1797791548874},{"equity":10002.590197636966,"t":1797791609055},{"equity":10002.903982636966,"t":1797791669147},{"equity":10002.304883636967,"t":1797791729351},{"equity":10001.980457636966,"t":1797791789639},{"equity":10001.947997636966,"t":1797791849801},{"equity":10001.111837636967,"t":1797791910821},{"equity":10001.512987636966,"t":1797791970047},{"equity":10002.139157636966,"t":1797792030188},{"equity":10001.736807636968,"t":1797792090454},{"equity":10001.677096636968,"t":1797792150775},{"equity":10001.414807636967,"t":1797792210790},{"equity":10001.623197636967,"t":1797792271051},{"equity":10001.177183636966,"t":1797792331223},{"equity":9994.800425636968,"t":1797792391402},{"equity":9996.413677636965,"t":1797792451937},{"equity":9997.184717636967,"t":1797792512359},{"equity":9997.571037636966,"t":1797792572077},{"equity":9997.297927636968,"t":1797792632409},{"equity":9997.474457636967,"t":1797792692434},{"equity":9996.575177636967,"t":1797792752487},{"equity":9996.221917636965,"t":1797792813087},{"equity":9996.495227636968,"t":1797792872869},{"equity":9997.308705636968,"t":1797792933091},{"equity":9996.767537636968,"t":1797792993600},{"equity":9997.169287636967,"t":1797793053488},{"equity":9997.040047636967,"t":1797793114427},{"equity":9997.168887636968,"t":1797793174033},{"equity":9996.877301571974,"t":1797793235248},{"equity":9997.229358571976,"t":1797793294374},{"equity":9997.889991571976,"t":1797793354534},{"equity":9997.970341571976,"t":1797793420882},{"equity":9997.261821571974,"t":1797793480989},{"equity":9997.329067571975,"t":1797793541330},{"equity":9997.599651571976,"t":1797793601084},{"equity":9996.908361571974,"t":1797793661365},{"equity":9997.503071571977,"t":1797793722006},{"equity":9997.375031571975,"t":1797793781809},{"equity":9997.664571571975,"t":1797793842176},{"equity":9997.166441571975,"t":1797793901938},{"equity":9996.928117571975,"t":1797793962337},{"equity":9997.359601571976,"t":1797794022431},{"equity":9997.729691571976,"t":1797794082699},{"equity":9997.327941571975,"t":1797794142698},{"equity":9997.787359571976,"t":1797794203089},{"equity":9997.514489571975,"t":1797794262943},{"equity":9997.793811571975,"t":1797794323554},{"equity":9997.041927571974,"t":1797794382915},{"equity":9996.041541571974,"t":1797794443081},{"equity":9996.763688571977,"t":1797794499535},{"equity":9997.054231571976,"t":1797794559286},{"equity":9997.371905571976,"t":1797794620407},{"equity":9998.147471571976,"t":1797794679686},{"equity":9997.584221571975,"t":1797794739959},{"equity":9997.359201571975,"t":1797794799646},{"equity":9997.680201571975,"t":1797794859905},{"equity":9997.793411571976,"t":1797794919846},{"equity":9996.829811571975,"t":1797794980471},{"equity":9997.183271571976,"t":1797795046886},{"equity":9997.504271571976,"t":1797795106688},{"equity":9997.873761571975,"t":1797795166871},{"equity":9997.568391571976,"t":1797795227180},{"equity":9998.016828571976,"t":1797795287599},{"equity":9997.420495571974,"t":1797795347632},{"equity":9997.584221571975,"t":1797795407838},{"equity":9997.632311571975,"t":1797795468181},{"equity":9997.670623571976,"t":1797795528035},{"equity":9997.776981571975,"t":1797795588830},{"equity":9997.970341571976,"t":1797795648423},{"equity":9997.230561571976,"t":1797795708578},{"equity":9996.700771571974,"t":1797795768773},{"equity":9995.813695571976,"t":1797795829433},{"equity":9996.475751571974,"t":1797795889636},{"equity":9996.299021571975,"t":1797795949588},{"equity":9996.829211571974,"t":1797796009642},{"equity":9996.620621571974,"t":1797796070154},{"equity":9996.362941571975,"t":1797796129938},{"equity":9996.860871571975,"t":1797796190739},{"equity":9996.474351571975,"t":1797796250477},{"equity":9995.158897571975,"t":1797796310631},{"equity":9994.962731571975,"t":1797796371140},{"equity":9994.898011571975,"t":1797796431546},{"equity":9995.076344571977,"t":1797796444841},{"equity":9994.849921571975,"t":1797796504755},{"equity":9995.364081571975,"t":1797796565165},{"equity":9995.171321571976,"t":1797796625261},{"equity":9995.846381571975,"t":1797796685189},{"equity":9996.151751571975,"t":1797796745664},{"equity":9996.327715476062,"t":1797796807143},{"equity":9995.990285476062,"t":1797796865700},{"equity":9995.926165476063,"t":1797796926020},{"equity":9996.343945476063,"t":1797796986104},{"equity":9996.520075476063,"t":1797797046430},{"equity":9996.487615476062,"t":1797797106647},{"equity":9995.900557476061,"t":1797797167046},{"equity":9995.107235476064,"t":1797797226885},{"equity":9995.283765476062,"t":1797797287336},{"equity":9995.074975476064,"t":1797797347570},{"equity":9994.769405476061,"t":1797797408070},{"equity":9994.900651476062,"t":1797797467840},{"equity":9995.573105476062,"t":1797797527932},{"equity":9996.280625476062,"t":1797797587916},{"equity":9996.425495476062,"t":1797797647828},{"equity":9996.023345476062,"t":1797797708140},{"equity":9995.509585476062,"t":1797797767994},{"equity":9995.219645476063,"t":1797797828478},{"equity":9994.685429476063,"t":1797797888358},{"equity":9995.710023476062,"t":1797797948562},{"equity":9995.80670347606,"t":1797798009106},{"equity":9995.586935476062,"t":1797798068723},{"equity":9996.343145476063,"t":1797798128983},{"equity":9995.820570476062,"t":1797798188865},{"equity":9995.892705476062,"t":1797798249505},{"equity":9996.375605476062,"t":1797798308957},{"equity":9996.681175476062,"t":1797798369527},{"equity":9996.934929476061,"t":1797798429257},{"equity":9997.534165476061,"t":1797798489465},{"equity":9997.887625476063,"t":1797798549286},{"equity":9997.447363476062,"t":1797798610536},{"equity":10000.411535476063,"t":1797798669925},{"equity":9999.431305476062,"t":1797798729685},{"equity":9999.366385476062,"t":1797798789849},{"equity":9999.430705476061,"t":1797798850025},{"equity":10000.20174547606,"t":1797798910225},{"equity":9999.205885476062,"t":1797798970099},{"equity":9998.122623476063,"t":1797799030434},{"equity":9998.337265476062,"t":1797799090266},{"equity":9998.626805476062,"t":1797799150437},{"equity":9998.996495476062,"t":1797799211271},{"equity":9999.205485476063,"t":1797799270688},{"equity":9999.432508476062,"t":1797799331354},{"equity":9999.945065476062,"t":1797799391065},{"equity":9999.768135476063,"t":1797799451519},{"equity":9999.880545476062,"t":1797799511143},{"equity":9999.97752547606,"t":1797799571766},{"equity":10000.315155476063,"t":1797799631840},{"equity":10000.05787547606,"t":1797799692120},{"equity":10000.471046476063,"t":1797799752041},{"equity":10001.150715476062,"t":1797799812488},{"equity":10001.424025476063,"t":1797799872300},{"equity":10002.018735476062,"t":1797799932488},{"equity":10003.080518476061,"t":1797799992532},{"equity":10002.467775476061,"t":1797800052679},{"equity":10002.558003476062,"t":1797800112937},{"equity":10003.174895476062,"t":1797800173551},{"equity":10003.335795476063,"t":1797800182322},{"equity":10003.866185476063,"t":1797800242167},{"equity":10003.560215476064,"t":1797800302193},{"equity":10003.688455476064,"t":1797800362907},{"equity":10004.295273158757,"t":1797800423719},{"equity":10003.282383158756,"t":1797800482847},{"equity":10003.619213158756,"t":1797800542787},{"equity":10003.072793158755,"t":1797800602685},{"equity":10003.041133158757,"t":1797800663080},{"equity":10002.213788158757,"t":1797800722856},{"equity":10000.984693158756,"t":1797800783459},{"equity":10001.273833158757,"t":1797800843147},{"equity":10001.691613158757,"t":1797800903665},{"equity":10001.562773158757,"t":1797800963894},{"equity":10001.023005158757,"t":1797801023739},{"equity":10001.532116158756,"t":1797801083755},{"equity":10002.286323158756,"t":1797801143713},{"equity":10001.868543158756,"t":1797801204039},{"equity":10001.899600158757,"t":1797801263657},{"equity":10002.094563158757,"t":1797801323773},{"equity":10001.805223158757,"t":1797801384144},{"equity":10002.673043158757,"t":1797801444397},{"equity":10002.881833158755,"t":1797801504060},{"equity":10002.672643158756,"t":1797801564225},{"equity":10003.009673158756,"t":1797801624926},{"equity":10002.559233158756,"t":1797801698572},{"equity":10002.815513158755,"t":1797801758350},{"equity":10002.075933158756,"t":1797801818422},{"equity":10001.223943158755,"t":1797801878521}],"day_return":0.00012239431587546257,"drawdown":0.00030700113462689416,"equity":10001.223943158755,"error":null,"events":[{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797801384144},{"coin":"BTC","kind":"decision","message":"Insufficient liquidity","t":1797801323773},{"coin":"ETH","kind":"funding","message":"Funding +0.0034 USD","t":1797800423719},{"coin":"BTC","kind":"funding","message":"Funding +0.0093 USD","t":1797800423719},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797800112937},{"coin":"BTC","kind":"decision","message":"Adverse order book","t":1797800052679},{"coin":"ETH","kind":"decision","message":"Carry leads, score -0.31","t":1797798369527},{"coin":"ETH","kind":"decision","message":"Adverse order book","t":1797798308957},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797797888358},{"coin":"BTC","kind":"decision","message":"Adverse order book","t":1797797828478},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797796865700},{"coin":"BTC","kind":"decision","message":"Insufficient liquidity","t":1797796807143},{"coin":"ETH","kind":"funding","message":"Funding +0.0063 USD","t":1797796807143},{"coin":"BTC","kind":"funding","message":"Funding +0.0094 USD","t":1797796807143},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797795708578},{"coin":"BTC","kind":"decision","message":"Adverse order book","t":1797795648423},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797793661365},{"coin":"BTC","kind":"decision","message":"Adverse order book","t":1797793601084},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797793480989},{"coin":"BTC","kind":"decision","message":"Adverse order book","t":1797793420882},{"coin":"ETH","kind":"funding","message":"Funding +0.0046 USD","t":1797793235248},{"coin":"BTC","kind":"funding","message":"Funding +0.0094 USD","t":1797793235248},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797792391402},{"coin":"BTC","kind":"decision","message":"Adverse order book","t":1797792331223},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797790412297},{"coin":"BTC","kind":"decision","message":"Insufficient liquidity","t":1797790292409},{"coin":"ETH","kind":"funding","message":"Funding +0.0062 USD","t":1797789646815},{"coin":"BTC","kind":"funding","message":"Funding +0.0094 USD","t":1797789646815},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797789284394},{"coin":"BTC","kind":"decision","message":"Adverse order book","t":1797789224336},{"coin":"","kind":"discovery","message":"Adaptive trend / 35 \u00b7 remains flat","t":1797789167810},{"coin":"","kind":"review","message":"Prospective comparison \u00b7 no automatic promotion","t":1797788760975},{"coin":"ETH","kind":"fill","message":"-0.322600 @ 1,549.175","t":1797788760975},{"coin":"ETH","kind":"order","message":"IOC -0.322600","t":1797788760975},{"coin":"ETH","kind":"decision","message":"Carry leads, score -0.31","t":1797788760975},{"coin":"BTC","kind":"fill","message":"-0.016030 @ 46,775.343","t":1797788760975},{"coin":"BTC","kind":"order","message":"IOC -0.016030","t":1797788760975},{"coin":"BTC","kind":"decision","message":"Carry leads, score -0.43","t":1797788760975},{"coin":"","kind":"model","message":"Carry blend \u00b7 0194d7af1500a687","t":1797788760975},{"coin":"","kind":"start","message":"Public data \u00b7 isolated paper trial","t":1797788760975}],"fees":0.5623076791084499,"fills":[{"coin":"ETH","fee":0.22489374087675,"model":"0194d7af1500a687","px":1549.1750422039677,"qty":-0.3226,"realized":0.0,"ref":"d8d3207e6fd70fe454b2f852","reference":1549.45,"slippage":0.08870138500004182,"t":1797788760975},{"coin":"BTC","fee":0.33741393823169996,"model":"0194d7af1500a687","px":46775.34320810979,"qty":-0.01603,"realized":0.0,"ref":"5527523d624f34020b39a2b0","reference":46781.5,"slippage":0.09869337400002441,"t":1797788760975}],"funding":0.0579605968633824,"gates":[{"detail":"Corrected replay needs a fresh test","name":"Independent expectancy","ok":false},{"detail":"Versus cash, passive and trend","name":"Risk-adjusted lead","ok":false},{"detail":"All historical checks including cost stress and uncertainty","name":"Robustness","ok":false},{"detail":"3.64 h verified","name":"30 paper days","ok":false},{"detail":"Fresh data and risk controls clear","name":"Paper operations","ok":true},{"detail":"Testnet orders have not been exercised","name":"Exchange rehearsal","ok":false},{"detail":"No authorized allocation or mainnet order route","name":"Live authorization","ok":false}],"gross":1247.84433,"halt":null,"healthy":true,"hedge":{"error":null,"gaps":0,"head":"406d7833e4a386d4d746c4c0d6934e58b43a7ae86eae2b5279d388ac089d4262","hours":2.989061111111111,"operator":false,"pending":false,"rows":[{"equity":9997.92520272075,"fees":1.954189198,"fills":2,"funding":0.06451191875000001,"gross":3473.3306900000002,"halt":null,"mismatch":false,"name":"Continuous hedge","perp":-25.67,"reason":"Maintain hedged inventory","spot":25.67},{"equity":9997.92520272075,"fees":1.954189198,"fills":2,"funding":0.06451191875000001,"gross":3473.3306900000002,"halt":null,"mismatch":false,"name":"Forecast carry","perp":-25.67,"reason":"Hold positive carry","spot":25.67},{"equity":9997.92520272075,"fees":1.954189198,"fills":2,"funding":0.06451191875000001,"gross":3473.3306900000002,"halt":null,"mismatch":false,"name":"Trailing seven days","perp":-25.67,"reason":"Trailing funding sign","spot":25.67}],"started":1797791130185,"t":1797801890805},"initial":10000.0,"last_ok":1797801878521,"leverage":0.12476916196377907,"markets":[{"block":null,"coin":"BTC","confidence":0.43399239462137756,"entry":46775.34320810979,"funding":1.25e-05,"imbalance":0.679132966271982,"liquidation_usd":0.0,"liquidations":{"long":0.0,"short":0.0},"mark":46663.0,"mid":46662.5,"notional":-748.00789,"oi":46275.45156,"oracle":46677.0,"position":-0.01603,"reason":"Carry leads, score -0.43","regime":"High volatility","signal":"short","spread_bps":0.21430484864720065,"stress":0.031093193807096853,"target":-750.0000000000001,"unrealized":1.8008616259999755,"volume":2043832511.2031598},{"block":null,"coin":"ETH","confidence":0.3102238271756576,"entry":1549.1750422039677,"funding":9.6849e-06,"imbalance":0.17675440332280812,"liquidation_usd":0.0,"liquidations":{"long":0.0,"short":0.0},"mark":1549.4,"mid":1549.35,"notional":-499.83644000000004,"oi":741371.4642000005,"oracle":1550.1,"position":-0.3226,"reason":"Carry leads, score -0.31","regime":"High volatility","signal":"short","spread_bps":0.6454319553369893,"stress":0.03875468285751138,"target":-500.0,"unrealized":-0.07257138500005648,"volume":482212425.6847895}],"mode":"paper","model":"Carry blend","now":1797801903443,"recovery":{"hedge":{"current":true,"hash":"406d7833e4a386d4d746c4c0d6934e58b43a7ae86eae2b5279d388ac089d4262","id":332,"kind":"hedge","live_id":332,"pending":0,"saved":1797801890817,"started":1797791130185},"primary":{"current":true,"hash":"2941df4c3e04f123764411bb3e9f66245a8f86cde212e2e8357b75c214c4f3b9","id":783,"kind":"primary","live_id":783,"pending":0,"saved":1797801878532,"started":1797788760975}},"research":{"audit_sha256":"0a66387633a813a67b666193adb72ca317642218e31701b63491ad9401d8300b","base":{"drawdown":0.07882440525400491,"expectancy":0.06478634747801541,"fees":22.165012915430847,"funding":35.9774161718247,"halt":null,"name":"Carry blend","net":0.00018140177293844318,"sharpe":0.04662609095181246,"slippage":14.776675526998408,"stopped_bars":1,"trades":28,"turnover":49255.584256513},"checks":{"beats_benchmarks":false,"fresh_sample":false,"no_halt":true,"positive_lower_bound":false,"positive_net":true,"stress_profitable":false,"twenty_round_trips":true},"corrected_sha256":"11a204f50b539bac6f4d704f8c6a7ad90acd317edd03788423f2211ee1cb4fc9","data_sha256":"0f7f29c64237afbac4d8ab07d26b01be061a36df01404959afec6ce1c21e3e0a","end":1797724800000,"hourly_sha256":"73e481c0ef3c57b105f9a7bd3e3500bee1e8269cb6dcd7bb038010ebc8b70726","mean_daily_95":[-0.0007587860199026019,0.0008341819591028539],"note":"Same historical sample, corrected UTC stop logic and hourly monitoring. Funding uses hourly perp closes as oracle proxies. Fresh validation required.","original_sha256":"134dd9181855241db6e30b0663d3eaf6008d07744dba293fcd9e3fc9aa4b84da","passed":false,"plan_sha256":"4febf22b0b1d678f8e7b91f0d011890c170067569000408e11b6ff65fcf910ea","rows":[{"curve":[{"equity":10000.0,"t":1783900800000},{"equity":10011.80978800002,"t":1783987200000},{"equity":9869.871212966174,"t":1784073600000},{"equity":9865.305042857184,"t":1784160000000},{"equity":9916.13742152268,"t":1784246400000},{"equity":9927.83889990578,"t":1784332800000},{"equity":9899.674220109275,"t":1784419200000},{"equity":9897.629338162275,"t":1784505600000},{"equity":9871.486617256116,"t":1784592000000},{"equity":9833.192594330254,"t":1784678400000},{"equity":9840.086864682118,"t":1784764800000},{"equity":9882.307925743238,"t":1784851200000},{"equity":9879.9626260881,"t":1784937600000},{"equity":9876.519889538928,"t":1785024000000},{"equity":9845.703886730447,"t":1785110400000},{"equity":9881.192031731189,"t":1785196800000},{"equity":9858.056214937875,"t":1785283200000},{"equity":9872.4017650996,"t":1785369600000},{"equity":9856.393694702547,"t":1785456000000},{"equity":9889.35917408452,"t":1785542400000},{"equity":9890.528451093149,"t":1785628800000},{"equity":9879.087188014884,"t":1785715200000},{"equity":9872.821864580199,"t":1785801600000},{"equity":9857.79172566913,"t":1785888000000},{"equity":9849.054147676079,"t":1785974400000},{"equity":9850.945207423725,"t":1786060800000},{"equity":9840.246107244471,"t":1786147200000},{"equity":9836.109252456807,"t":1786233600000},{"equity":9836.109252456807,"t":1786320000000},{"equity":9836.109252456807,"t":1786406400000},{"equity":9836.109252456807,"t":1786492800000},{"equity":9836.109252456807,"t":1786579200000},{"equity":9837.454651102213,"t":1786665600000},{"equity":9846.354504263947,"t":1786752000000},{"equity":9845.586922516826,"t":1786838400000},{"equity":9853.227644092613,"t":1786924800000},{"equity":9803.76297959524,"t":1787011200000},{"equity":9795.262497321342,"t":1787097600000},{"equity":9552.503752503431,"t":1787184000000},{"equity":9483.038605039872,"t":1787270400000},{"equity":9385.037732509703,"t":1787356800000},{"equity":9412.576893052388,"t":1787443200000},{"equity":9414.784041528854,"t":1787529600000},{"equity":9414.784041528854,"t":1787616000000},{"equity":9414.784041528854,"t":1787702400000},{"equity":9414.784041528854,"t":1787788800000},{"equity":9414.784041528854,"t":1787875200000},{"equity":9426.071460713094,"t":1787961600000},{"equity":9421.29153114299,"t":1788048000000},{"equity":9421.795922128107,"t":1788134400000},{"equity":9404.415588110052,"t":1788220800000},{"equity":9424.813183381551,"t":1788307200000},{"equity":9431.383959346304,"t":1788393600000},{"equity":9373.401020258909,"t":1788480000000},{"equity":9398.713848647372,"t":1788566400000},{"equity":9392.600675807089,"t":1788652800000},{"equity":9384.264748920617,"t":1788739200000},{"equity":9388.21152182192,"t":1788825600000},{"equity":9390.087987243047,"t":1788912000000},{"equity":9389.00964838814,"t":1788998400000},{"equity":9389.00964838814,"t":1789084800000},{"equity":9386.796429094993,"t":1789171200000},{"equity":9386.404333323468,"t":1789257600000},{"equity":9389.125670774265,"t":1789344000000},{"equity":9384.152181963296,"t":1789430400000},{"equity":9384.152181963296,"t":1789516800000},{"equity":9384.152181963296,"t":1789603200000},{"equity":9384.152181963296,"t":1789689600000},{"equity":9312.849736305585,"t":1789776000000},{"equity":9304.471366158046,"t":1789862400000},{"equity":9305.024892626263,"t":1789948800000},{"equity":9298.292199428826,"t":1790035200000},{"equity":9298.292199428826,"t":1790121600000},{"equity":9298.292199428826,"t":1790208000000},{"equity":9298.292199428826,"t":1790294400000},{"equity":9298.292199428826,"t":1790380800000},{"equity":9298.292199428826,"t":1790467200000},{"equity":9299.576192661547,"t":1790553600000},{"equity":9305.683234498762,"t":1790640000000},{"equity":9305.683234498762,"t":1790726400000},{"equity":9305.683234498762,"t":1790812800000},{"equity":9305.683234498762,"t":1790899200000},{"equity":9305.683234498762,"t":1790985600000},{"equity":9305.683234498762,"t":1791072000000},{"equity":9305.683234498762,"t":1791158400000},{"equity":9306.444056022307,"t":1791244800000},{"equity":9308.056135383084,"t":1791331200000},{"equity":9308.056135383084,"t":1791417600000},{"equity":9323.99186371187,"t":1791504000000},{"equity":9321.976225750455,"t":1791590400000},{"equity":9315.43904564885,"t":1791676800000},{"equity":9304.06454290509,"t":1791763200000},{"equity":9337.840706910378,"t":1791849600000},{"equity":9318.808062385111,"t":1791936000000},{"equity":9312.27149586003,"t":1792022400000},{"equity":9287.518351941517,"t":1792108800000},{"equity":9293.318577757474,"t":1792195200000},{"equity":9299.454447083845,"t":1792281600000},{"equity":9297.279435046323,"t":1792368000000},{"equity":9298.10161348771,"t":1792454400000},{"equity":9278.271787098382,"t":1792540800000},{"equity":9262.492975184301,"t":1792627200000},{"equity":9296.827023600312,"t":1792713600000},{"equity":9301.295919125248,"t":1792800000000},{"equity":9310.70107864869,"t":1792886400000},{"equity":9328.522022770465,"t":1792972800000},{"equity":9330.969013426928,"t":1793059200000},{"equity":9314.291839594154,"t":1793145600000},{"equity":9307.627626474256,"t":1793232000000},{"equity":9395.127086088181,"t":1793318400000},{"equity":9406.312952067321,"t":1793404800000},{"equity":9401.593752213646,"t":1793491200000},{"equity":9384.538748738449,"t":1793577600000},{"equity":9415.019745640857,"t":1793664000000},{"equity":9399.130886329609,"t":1793750400000},{"equity":9306.465845296385,"t":1793836800000},{"equity":9409.038742371431,"t":1793923200000},{"equity":9412.988170422384,"t":1794009600000},{"equity":9413.440338226255,"t":1794096000000},{"equity":9476.894568934744,"t":1794182400000},{"equity":9465.996970996657,"t":1794268800000},{"equity":9524.349822757595,"t":1794355200000},{"equity":9520.393156403103,"t":1794441600000},{"equity":9574.401805410735,"t":1794528000000},{"equity":9660.557885825527,"t":1794614400000},{"equity":9790.831107847594,"t":1794700800000},{"equity":9744.90733662714,"t":1794787200000},{"equity":9757.095503090173,"t":1794873600000},{"equity":9755.230013032426,"t":1794960000000},{"equity":9802.045225024965,"t":1795046400000},{"equity":9817.776622233305,"t":1795132800000},{"equity":9875.437866830987,"t":1795219200000},{"equity":9851.594092253516,"t":1795305600000},{"equity":9821.873432550552,"t":1795392000000},{"equity":9820.729796104684,"t":1795478400000},{"equity":9844.583239989503,"t":1795564800000},{"equity":9836.776077237859,"t":1795651200000},{"equity":9834.335433744953,"t":1795737600000},{"equity":9839.772412699313,"t":1795824000000},{"equity":9844.311480453285,"t":1795910400000},{"equity":9834.870276972648,"t":1795996800000},{"equity":9838.875153342475,"t":1796083200000},{"equity":9838.803024172645,"t":1796169600000},{"equity":9853.321653467383,"t":1796256000000},{"equity":9936.967401396414,"t":1796342400000},{"equity":10116.639173235752,"t":1796428800000},{"equity":10185.990037384412,"t":1796515200000},{"equity":10097.951071386153,"t":1796601600000},{"equity":10080.537090494414,"t":1796688000000},{"equity":10086.217962434233,"t":1796774400000},{"equity":9997.785449481193,"t":1796860800000},{"equity":10082.900924818503,"t":1796947200000},{"equity":10081.78506042584,"t":1797033600000},{"equity":10068.247963414102,"t":1797120000000},{"equity":10063.016547694306,"t":1797206400000},{"equity":10131.79260133589,"t":1797292800000},{"equity":10156.421127402968,"t":1797379200000},{"equity":10170.391640462056,"t":1797465600000},{"equity":10121.715533911136,"t":1797552000000},{"equity":10070.816661048404,"t":1797638400000},{"equity":10026.332078315752,"t":1797724800000}],"daily":[0.0011809788000021193,-0.014177114631559573,-0.00046263725336070927,0.00515264134709148,0.001180043991494406,-0.002836939648242387,-0.000206560529319888,-0.0026413113699217394,-0.0038792559227017742,0.0007011222739436995,0.004290720360676792,-0.00023732306995105645,-0.0003484564344485852,-0.0031201276515546716,0.003604429445473345,-0.0023413993695313717,0.0014552108294925148,-0.0016214970559285113,0.0033445781898597815,0.00011823587231951649,-0.0011567898656618114,-0.0006342006417643375,-0.00152237517471987,-0.0008863626090110932,0.0001920041985039589,-0.0010860988416818707,-0.00042040155729627937,0.0,0.0,0.0,0.0,0.00013678158821495146,0.0009046906417746747,-7.795593250159438e-05,0.0007760554689038024,-0.005020148349767273,-0.0008670632176226434,-0.0247832811917289,-0.007271930926523229,-0.01033433233922354,0.002934368654404995,0.00023448929039759925,0.0,0.0,0.0,0.0,0.0011989036747366288,-0.0005070966828574219,5.353735031454754e-05,-0.0018446943832900464,0.0021689380993847873,0.0006971783776401619,-0.006147871758516943,0.002700495618799925,-0.0006504265305580237,-0.0008874993384891949,0.0004205734819828777,0.00019987464244541897,-0.0001148379926121379,0.0,-0.0002357244668000913,-4.1770989121503455e-05,0.00028992331399324556,-0.0005297073428732757,0.0,0.0,0.0,-0.007598176614692753,-0.0008996569669621479,5.9490372578352435e-05,-0.0007235545605871474,0.0,0.0,0.0,0.0,0.0,0.00013808914639179548,0.0006567010916083138,0.0,0.0,0.0,0.0,0.0,0.0,8.1758803128551e-05,0.00017322183973522698,0.0,0.0017120361219362668,-0.0002161775761795326,-0.0007012654766858084,-0.001221037751202303,0.0036302589958971954,-0.0020382275862964594,-0.0007014380467246228,-0.0026581209460567745,0.000624518369295668,0.0006602452369441902,-0.00023388598222595647,8.843215341980404e-05,-0.0021326747344386776,-0.0017006197141176127,0.0037067826672578796,0.000480690402606454,0.001011166573477329,0.0019140281672926918,0.0002623127919396673,-0.0017872928105082675,-0.0007154825331507908,0.009400833716751489,0.0011906029451909106,-0.0005017055968393747,-0.001814054502321194,0.0032480016033291648,-0.0016876076461341816,-0.009858894631204596,0.011021680923794186,0.00041974830363566973,4.803658473639949e-05,0.006740811906016164,-0.0011499123324436589,0.006164469726720467,-0.0004154263995047591,0.005672943135894393,0.008998586247561002,0.013485061997631886,-0.004690487530077503,0.0012507216376724806,-0.00019119317394777902,0.00479898597265227,0.0016049096741745927,0.005873146926882011,-0.0024144523917827287,-0.0030168376228912885,-0.00011643770953895238,0.002428887096993515,-0.0007930414687267184,-0.00024811416603798264,0.0005528567731891698,0.0004612980426370594,-0.0009590516817131745,0.00040721191607406837,-7.331038223923336e-06,0.001475649960576364,0.008489091381645553,0.018081147354281235,0.006855128759769569,-0.00864314275540623,-0.0017245063645716652,0.000563548538021541,-0.00876765833163673,0.008513432876450455,-0.00011066898316103302,-0.0013427281905538102,-0.0005195954389289881,0.006834536474785269,0.002430816247050993,0.0013755350318622739,-0.004786060190373198,-0.005028680433885269,-0.00441717729851121],"drawdown":0.07841275070018805,"expectancy":0.9404313684197275,"fees":22.185692561616293,"funding":35.92761504936481,"halt":null,"name":"Carry blend","net":0.002633207831575237,"sharpe":0.11398689977597495,"slippage":14.790464171998357,"stopped_bars":3,"trades":28,"turnover":49301.53902581398},{"curve":[{"equity":10000.0,"t":1783900800000},{"equity":9976.787364149202,"t":1783987200000},{"equity":10189.629996026477,"t":1784073600000},{"equity":10209.919627138252,"t":1784160000000},{"equity":10119.512295560084,"t":1784246400000},{"equity":10095.483927039475,"t":1784332800000},{"equity":10146.913917860562,"t":1784419200000},{"equity":10152.531751097147,"t":1784505600000},{"equity":10203.411902080488,"t":1784592000000},{"equity":10272.544603708278,"t":1784678400000},{"equity":10261.806646811905,"t":1784764800000},{"equity":10165.789199235043,"t":1784851200000},{"equity":10115.789906253616,"t":1784937600000},{"equity":10137.380703838862,"t":1785024000000},{"equity":10258.09641986325,"t":1785110400000},{"equity":10135.078127198245,"t":1785196800000},{"equity":10173.248172970789,"t":1785283200000},{"equity":10161.507672829399,"t":1785369600000},{"equity":10194.707418641436,"t":1785456000000},{"equity":10070.793567667339,"t":1785542400000},{"equity":10048.244848296397,"t":1785628800000},{"equity":10117.403170062253,"t":1785715200000},{"equity":10086.21094399919,"t":1785801600000},{"equity":10115.142109266866,"t":1785888000000},{"equity":10175.713189391403,"t":1785974400000},{"equity":10158.62882481051,"t":1786060800000},{"equity":10188.782173684169,"t":1786147200000},{"equity":10192.84058537198,"t":1786233600000},{"equity":10183.009092648952,"t":1786320000000},{"equity":10110.836528739293,"t":1786406400000},{"equity":10108.211093885526,"t":1786492800000},{"equity":10101.362536439123,"t":1786579200000},{"equity":10107.265727481503,"t":1786665600000},{"equity":10087.058869235501,"t":1786752000000},{"equity":10088.26341424314,"t":1786838400000},{"equity":10073.848182828968,"t":1786924800000},{"equity":10167.015904408983,"t":1787011200000},{"equity":10177.548845519137,"t":1787097600000},{"equity":10702.484094838666,"t":1787184000000},{"equity":10901.691112436865,"t":1787270400000},{"equity":11285.269980167248,"t":1787356800000},{"equity":11136.72857431952,"t":1787443200000},{"equity":11202.247752622301,"t":1787529600000},{"equity":11258.434201136055,"t":1787616000000},{"equity":11195.437789119374,"t":1787702400000},{"equity":11283.209900986316,"t":1787788800000},{"equity":11324.536998312593,"t":1787875200000},{"equity":11170.768947603134,"t":1787961600000},{"equity":11198.703483323863,"t":1788048000000},{"equity":11134.292287731598,"t":1788134400000},{"equity":11218.585039156862,"t":1788220800000},{"equity":11125.078963540522,"t":1788307200000},{"equity":11089.680676184282,"t":1788393600000},{"equity":11344.06545356944,"t":1788480000000},{"equity":11231.730636701295,"t":1788566400000},{"equity":11263.646585638222,"t":1788652800000},{"equity":11317.82472283517,"t":1788739200000},{"equity":11248.061663794466,"t":1788825600000},{"equity":11220.745568889739,"t":1788912000000},{"equity":11195.790605348311,"t":1788998400000},{"equity":11105.623127210021,"t":1789084800000},{"equity":11213.140446470099,"t":1789171200000},{"equity":11225.943580890276,"t":1789257600000},{"equity":11155.468960193786,"t":1789344000000},{"equity":11241.273908940988,"t":1789430400000},{"equity":11026.013189593868,"t":1789516800000},{"equity":11066.101840839652,"t":1789603200000},{"equity":11103.994911492926,"t":1789689600000},{"equity":11433.640559446534,"t":1789776000000},{"equity":11465.90718857059,"t":1789862400000},{"equity":11477.280399302794,"t":1789948800000},{"equity":11795.032006929665,"t":1790035200000},{"equity":11755.164725214207,"t":1790121600000},{"equity":11614.032200398238,"t":1790208000000},{"equity":11616.121693913563,"t":1790294400000},{"equity":11608.888993245837,"t":1790380800000},{"equity":11624.72669624794,"t":1790467200000},{"equity":11614.15136883761,"t":1790553600000},{"equity":11582.819953146885,"t":1790640000000},{"equity":11574.241748598079,"t":1790726400000},{"equity":11581.609634650795,"t":1790812800000},{"equity":11641.665795530549,"t":1790899200000},{"equity":11586.025581691507,"t":1790985600000},{"equity":11612.569874242303,"t":1791072000000},{"equity":11712.627872799627,"t":1791158400000},{"equity":11667.740682496982,"t":1791244800000},{"equity":11645.548767342725,"t":1791331200000},{"equity":11433.30782518668,"t":1791417600000},{"equity":11269.65243113367,"t":1791504000000},{"equity":11311.668335037197,"t":1791590400000},{"equity":11343.158123675015,"t":1791676800000},{"equity":11402.343292255313,"t":1791763200000},{"equity":11239.376895761454,"t":1791849600000},{"equity":11338.12383139387,"t":1791936000000},{"equity":11203.63843722347,"t":1792022400000},{"equity":11243.993045884972,"t":1792108800000},{"equity":11201.398370172288,"t":1792195200000},{"equity":11173.085620787633,"t":1792281600000},{"equity":11201.016737125652,"t":1792368000000},{"equity":11191.875296933476,"t":1792454400000},{"equity":11271.256938348837,"t":1792540800000},{"equity":11330.74884414537,"t":1792627200000},{"equity":11150.13250537152,"t":1792713600000},{"equity":11139.679920717124,"t":1792800000000},{"equity":11096.591151094273,"t":1792886400000},{"equity":11038.2490920442,"t":1792972800000},{"equity":11031.139450849221,"t":1793059200000},{"equity":11084.147965117452,"t":1793145600000},{"equity":11106.14715364889,"t":1793232000000},{"equity":10878.352922510174,"t":1793318400000},{"equity":10849.607397573549,"t":1793404800000},{"equity":10867.245040952395,"t":1793491200000},{"equity":10913.21048876322,"t":1793577600000},{"equity":10838.535922106823,"t":1793664000000},{"equity":10881.80683838695,"t":1793750400000},{"equity":11145.329457905995,"t":1793836800000},{"equity":10793.917733661758,"t":1793923200000},{"equity":10785.827858192966,"t":1794009600000},{"equity":10786.397904764028,"t":1794096000000},{"equity":10624.689640590756,"t":1794182400000},{"equity":10649.59061606935,"t":1794268800000},{"equity":10507.24776811721,"t":1794355200000},{"equity":10516.181460273636,"t":1794441600000},{"equity":10393.546481616768,"t":1794528000000},{"equity":10190.516066445149,"t":1794614400000},{"equity":9877.931363670687,"t":1794700800000},{"equity":9990.452926876682,"t":1794787200000},{"equity":9958.784173209495,"t":1794873600000},{"equity":9965.135231530094,"t":1794960000000},{"equity":9850.564424027683,"t":1795046400000},{"equity":9793.342330688429,"t":1795132800000},{"equity":9545.159842251582,"t":1795219200000},{"equity":9656.211673727099,"t":1795305600000},{"equity":9733.88313157416,"t":1795392000000},{"equity":9718.161403837585,"t":1795478400000},{"equity":9637.658431792746,"t":1795564800000},{"equity":9671.842120868303,"t":1795651200000},{"equity":9672.104292197399,"t":1795737600000},{"equity":9619.435413986172,"t":1795824000000},{"equity":9584.113695979353,"t":1795910400000},{"equity":9614.76240552074,"t":1795996800000},{"equity":9611.265227594002,"t":1796083200000},{"equity":9610.549742091958,"t":1796169600000},{"equity":9566.975705920571,"t":1796256000000},{"equity":9337.387955972781,"t":1796342400000},{"equity":8877.226862027383,"t":1796428800000},{"equity":8704.884519142815,"t":1796515200000},{"equity":8924.282110449298,"t":1796601600000},{"equity":8968.625222856504,"t":1796688000000},{"equity":8948.444977814848,"t":1796774400000},{"equity":9138.31539557364,"t":1796860800000},{"equity":8957.095057936978,"t":1796947200000},{"equity":8959.438372098555,"t":1797033600000},{"equity":8989.019055194005,"t":1797120000000},{"equity":9001.29235820377,"t":1797206400000},{"equity":8845.119910093425,"t":1797292800000},{"equity":8795.289010647257,"t":1797379200000},{"equity":8763.497996020109,"t":1797465600000},{"equity":8874.93770180914,"t":1797552000000},{"equity":8991.097443150757,"t":1797638400000},{"equity":9084.067280891548,"t":1797724800000}],"daily":[-0.0023212635850797803,0.021333784524876886,0.0019912039121818825,-0.008854852425856818,-0.00237445914573875,0.005094356168834802,0.0005536494427824667,0.005011572702330325,0.006775449456636551,-0.0010453064270460333,-0.009356778088066231,-0.004918387741621566,0.0021343659551389393,0.011907978949500686,-0.011992311987514492,0.003766132366568753,-0.0011540562013009348,0.0032672066863472793,-0.012154723611539353,-0.002239021107863337,0.006882627046810086,-0.0030830268932410254,0.002868387884043866,0.005988159085678513,-0.0016789353495835213,0.002968249888214647,0.0003983215676446328,-0.0009645488557072923,-0.007087547821376217,-0.0002596654437350132,-0.0006775241813603561,0.0005843955229887232,-0.001999240822476822,0.0001194148882497359,-0.001428911084321971,0.009248473859157613,0.0010359914068380771,0.05157776762237232,0.018613157079510945,0.035185262889423585,-0.013162414909769438,0.0058831619955130865,0.005015640588791781,-0.005595486094356117,0.007839989245641332,0.0036627074820849703,-0.013578307946044199,0.002500681542314309,-0.005751665421642849,0.007570553138625868,-0.008334925954562977,-0.0031818459421499856,0.022938873067054333,-0.009902518398533844,0.0028415878166305752,0.004809999744312732,-0.006163998891054456,-0.002428515749753779,-0.002224002263327085,-0.008053694581891868,0.009681340527092797,0.0011417973832841266,-0.006277834926629922,0.007691738379926427,-0.0191491392426536,0.0036358247134711252,0.003424247417769921,0.029687121669374816,0.002822078318475585,0.0009919154712449973,0.02768527007897914,-0.0033800062341531323,-0.012006001456810411,0.0001799111177986923,-0.0006226433278084809,0.0013642737915160463,-0.0009097269713655987,-0.002697693072503893,-0.000740597245187824,0.0006365761328259723,0.005185476179414117,-0.004779403121192849,0.0022910611031916606,0.00861635276608852,-0.003832375688028744,-0.0019019890618195978,-0.01822507005863283,-0.014313914796598826,0.003728234225525151,0.002783832384855245,0.005217697570200297,-0.014292360115534253,0.008785801610555088,-0.011861344625468506,0.0036019199376720046,-0.003788216120275245,-0.002527608468961162,0.0024998570033378797,-0.0008161259291646905,0.007092791807384646,0.005278196222652021,-0.015940370866765252,-0.000937440398072531,-0.003868043779491015,-0.005257656000448474,-0.000644091389467083,0.0048053525661984064,0.0019847433109581036,-0.020510644059301475,-0.002642451954021685,0.0016256480748595425,0.004229724059557682,-0.006842584657675732,0.0039923211576824436,0.024216807321871814,-0.03152995392118818,-0.000749484632772579,5.285144344568948e-05,-0.014991868981752532,0.0023436896813873176,-0.013366039417267106,0.0008502409340278572,-0.011661550261389042,-0.01953427692181131,-0.030674079775383167,0.011391207233918399,-0.0031699016950463843,0.0006377343067323071,-0.011497165351043503,-0.005809016709710346,-0.025341959880146536,0.01163436058806977,0.008043678045955849,-0.0016151547665061994,-0.00828376569389444,0.0035468873811497215,2.7106659291842305e-05,-0.00544544151097659,-0.0036719117585074512,0.003197865813533207,-0.0003637300412884237,-7.444238454568097e-05,-0.004533979568363544,-0.023997944283030703,-0.04928156526376848,-0.019413984295227005,0.025203963455690648,0.004968815626669398,-0.002250093469200465,0.021218258393443934,-0.019830825463130752,0.00026161541732228066,0.0033016224753070755,0.001365366224546305,-0.017350002854646718,-0.005633716665537136,-0.0036145503108155896,0.012716349777182723,0.013088513434628135,0.010340210227797408],"drawdown":0.2727432860428167,"expectancy":-457.9663595542261,"fees":3.26486025987625,"funding":-165.5128807958342,"halt":null,"name":"Equal buy & hold","net":-0.09159327191084521,"sharpe":-0.8603780543501148,"slippage":2.1765064585212697,"stopped_bars":0,"trades":2,"turnover":7255.245021947222},{"curve":[{"equity":10000.0,"t":1783900800000},{"equity":10017.2126358508,"t":1783987200000},{"equity":9804.370003973527,"t":1784073600000},{"equity":9784.080372861752,"t":1784160000000},{"equity":9874.487704439916,"t":1784246400000},{"equity":9898.516072960525,"t":1784332800000},{"equity":9847.08608213944,"t":1784419200000},{"equity":9841.468248902853,"t":1784505600000},{"equity":9790.588097919514,"t":1784592000000},{"equity":9722.463257487985,"t":1784678400000},{"equity":9740.44276114919,"t":1784764800000},{"equity":9716.319181910534,"t":1784851200000},{"equity":9729.592978153863,"t":1784937600000},{"equity":9735.67424856647,"t":1785024000000},{"equity":9784.407491669675,"t":1785110400000},{"equity":9675.090174013496,"t":1785196800000},{"equity":9709.685153825385,"t":1785283200000},{"equity":9699.15861662755,"t":1785369600000},{"equity":9730.083146821078,"t":1785456000000},{"equity":9615.962290844132,"t":1785542400000},{"equity":9595.545732575514,"t":1785628800000},{"equity":9658.829169110759,"t":1785715200000},{"equity":9630.619084514386,"t":1785801600000},{"equity":9657.421702697384,"t":1785888000000},{"equity":9712.717312391866,"t":1785974400000},{"equity":9696.886435228667,"t":1786060800000},{"equity":9724.816811763696,"t":1786147200000},{"equity":9728.526961566595,"t":1786233600000},{"equity":9719.57247746794,"t":1786320000000},{"equity":9653.33317470885,"t":1786406400000},{"equity":9650.446455558527,"t":1786492800000},{"equity":9644.137435765395,"t":1786579200000},{"equity":9649.451781584692,"t":1786665600000},{"equity":9630.638297745303,"t":1786752000000},{"equity":9631.734576677145,"t":1786838400000},{"equity":9618.486318412259,"t":1786924800000},{"equity":9704.530875008462,"t":1787011200000},{"equity":9714.285078341969,"t":1787097600000},{"equity":10193.274127612154,"t":1787184000000},{"equity":10377.485304177188,"t":1787270400000},{"equity":10730.04672621293,"t":1787356800000},{"equity":10594.536562983618,"t":1787443200000},{"equity":10654.399510560605,"t":1787529600000},{"equity":10706.523215930132,"t":1787616000000},{"equity":10649.077369014154,"t":1787702400000},{"equity":10728.828454142807,"t":1787788800000},{"equity":10767.575877924872,"t":1787875200000},{"equity":10625.90721184882,"t":1787961600000},{"equity":10651.561415568887,"t":1788048000000},{"equity":10592.754584932913,"t":1788134400000},{"equity":10669.862198955094,"t":1788220800000},{"equity":10584.083264347204,"t":1788307200000},{"equity":10552.025017273778,"t":1788393600000},{"equity":10786.285625502116,"t":1788480000000},{"equity":10682.94278269173,"t":1788566400000},{"equity":10711.915307942018,"t":1788652800000},{"equity":10761.363590402218,"t":1788739200000},{"equity":10696.888323069856,"t":1788825600000},{"equity":10671.420714051823,"t":1788912000000},{"equity":10648.727903422863,"t":1788998400000},{"equity":10565.211285525133,"t":1789084800000},{"equity":10662.917996144139,"t":1789171200000},{"equity":10674.538424357375,"t":1789257600000},{"equity":10610.45543021944,"t":1789344000000},{"equity":10689.513385315322,"t":1789430400000},{"equity":10492.193515636109,"t":1789516800000},{"equity":10529.02793924315,"t":1789603200000},{"equity":10563.428392626483,"t":1789689600000},{"equity":10866.274178094094,"t":1789776000000},{"equity":10895.803290440723,"t":1789862400000},{"equity":10905.930227026043,"t":1789948800000},{"equity":11199.214366035654,"t":1790035200000},{"equity":11162.704505487025,"t":1790121600000},{"equity":11033.083336994023,"t":1790208000000},{"equity":11034.969179445807,"t":1790294400000},{"equity":11028.01027191291,"t":1790380800000},{"equity":11042.704457131553,"t":1790467200000},{"equity":11033.174047884775,"t":1790553600000},{"equity":11003.666071067524,"t":1790640000000},{"equity":10996.124663820954,"t":1790726400000},{"equity":11002.726518689497,"t":1790812800000},{"equity":11058.40054316528,"t":1790899200000},{"equity":11007.77341385337,"t":1790985600000},{"equity":11031.972396683539,"t":1791072000000},{"equity":11124.406952808682,"t":1791158400000},{"equity":11082.938738442339,"t":1791244800000},{"equity":11062.661561357558,"t":1791331200000},{"equity":10868.47947298774,"t":1791417600000},{"equity":10718.928676387142,"t":1791504000000},{"equity":10757.893344589478,"t":1791590400000},{"equity":10786.734884292187,"t":1791676800000},{"equity":10841.081047587984,"t":1791763200000},{"equity":10691.736337339575,"t":1791849600000},{"equity":10782.40302419888,"t":1791936000000},{"equity":10659.272437767453,"t":1792022400000},{"equity":10696.337044573766,"t":1792108800000},{"equity":10657.121570687148,"t":1792195200000},{"equity":10631.404109160247,"t":1792281600000},{"equity":10657.368648057183,"t":1792368000000},{"equity":10648.887730429036,"t":1792454400000},{"equity":10721.774879789009,"t":1792540800000},{"equity":10776.715203520966,"t":1792627200000},{"equity":10714.05856502733,"t":1792713600000},{"equity":10708.26285393891,"t":1792800000000},{"equity":10723.10590113817,"t":1792886400000},{"equity":10726.30488252112,"t":1792972800000},{"equity":10730.835803784883,"t":1793059200000},{"equity":10730.880252804842,"t":1793145600000},{"equity":10735.956542320271,"t":1793232000000},{"equity":10727.523411052747,"t":1793318400000},{"equity":10715.495137188213,"t":1793404800000},{"equity":10711.258445300755,"t":1793491200000},{"equity":10683.148580942478,"t":1793577600000},{"equity":10745.573747362643,"t":1793664000000},{"equity":10710.175240396758,"t":1793750400000},{"equity":10496.385755473382,"t":1793836800000},{"equity":10782.507658162122,"t":1793923200000},{"equity":10789.535203865797,"t":1794009600000},{"equity":10789.111247056839,"t":1794096000000},{"equity":10918.1302015815,"t":1794182400000},{"equity":10897.367155571808,"t":1794268800000},{"equity":11012.719389230528,"t":1794355200000},{"equity":11005.230513877897,"t":1794441600000},{"equity":11107.773544590105,"t":1794528000000},{"equity":11274.78170566674,"t":1794614400000},{"equity":11529.898517634007,"t":1794700800000},{"equity":11438.885613440512,"t":1794787200000},{"equity":11464.900346343427,"t":1794873600000},{"equity":11459.81712441924,"t":1794960000000},{"equity":11554.334843331419,"t":1795046400000},{"equity":11601.902701867786,"t":1795132800000},{"equity":11803.760302144465,"t":1795219200000},{"equity":11713.714851210621,"t":1795305600000},{"equity":11650.236137447337,"t":1795392000000},{"equity":11662.543400128156,"t":1795478400000},{"equity":11729.273668157919,"t":1795564800000},{"equity":11700.883142908126,"t":1795651200000},{"equity":11700.376284784346,"t":1795737600000},{"equity":11743.281786672334,"t":1795824000000},{"equity":11772.352146136096,"t":1795910400000},{"equity":11746.657043890496,"t":1795996800000},{"equity":11750.526242906202,"t":1796083200000},{"equity":11750.893441431335,"t":1796169600000},{"equity":11787.003726589255,"t":1796256000000},{"equity":11982.462049597441,"t":1796342400000},{"equity":12361.356923022237,"t":1796428800000},{"equity":12502.345009583987,"t":1796515200000},{"equity":12322.272633150196,"t":1796601600000},{"equity":12284.97069251243,"t":1796688000000},{"equity":12301.0582583559,"t":1796774400000},{"equity":12144.548749746891,"t":1796860800000},{"equity":12295.453578387804,"t":1796947200000},{"equity":12293.486753142844,"t":1797033600000},{"equity":12268.664027347864,"t":1797120000000},{"equity":12259.184535551154,"t":1797206400000},{"equity":12386.073864736853,"t":1797292800000},{"equity":12428.842616565897,"t":1797379200000},{"equity":12454.343532598245,"t":1797465600000},{"equity":12365.256185716653,"t":1797552000000},{"equity":12272.230506885086,"t":1797638400000},{"equity":12192.2191473739,"t":1797724800000}],"daily":[0.0017212635850798463,-0.021247690312125922,-0.002069447716023798,0.009240248253574057,0.0024333787473151958,-0.005195727363778824,-0.0005705071723478561,-0.005169975627265955,-0.006958196969394037,0.0018492745289993007,-0.002476640932060681,0.0013661342319879477,0.0006250282438600152,0.005005636164375549,-0.011172604753967086,0.003575675181282323,-0.0010841275521367155,0.0031883724574328642,-0.011728661950255792,-0.002123194502130943,0.0065950846672957475,-0.0029206526073148886,0.002783062848586315,0.005725711416229906,-0.0016299122741892935,0.002880344811872604,0.0003815135929770008,-0.0009204357590856249,-0.006815042833689056,-0.00029903859092794693,-0.0006537541886985077,0.0005510441814722267,-0.0019496945800893117,0.00011383242708840058,-0.0013754799988952016,0.008945748192362935,0.0010051184811650238,0.049307699476319966,0.018071835826138694,0.033973685502963535,-0.012629037569637735,0.005650360185281089,0.004892223660081685,-0.005365499682521091,0.007489013589168536,0.0036115242169896256,-0.013156969375669125,0.0024143071465427823,-0.005520958697193379,0.007279278813072665,-0.008039366676758974,-0.003028911080226959,0.022200535711851543,-0.009580948103770859,0.0027120359848062936,0.004616194306870325,-0.005991365944541194,-0.002380842750606904,-0.0021265032311095222,-0.007842872750170038,0.009247965608872422,0.0010897981413191538,-0.006003350364237825,0.007450948323171724,-0.018459200392627828,0.0035106504233026747,0.003267201263197128,0.028669270450018214,0.002717501128966404,0.0009294346011372578,0.026892170856074538,-0.003260037655797965,-0.011611986004761432,0.00017092614948910345,-0.000630623196108071,0.0013324421048162005,-0.0008630502866191492,-0.0026744775972158408,-0.0006853540627154153,0.000600380140310941,0.0050600207486040105,-0.0045781602062877624,0.002198354010422676,0.008378787836065493,-0.0037276786566922127,-0.0018295848748534072,-0.0175529267792216,-0.013760047757580773,0.003635127108194247,0.0026809653878205886,0.005038240383096637,-0.01377581346296064,0.008480071337212403,-0.01141958672432164,0.0034772173262958006,-0.0036662526361312953,-0.00241317145125175,0.0024422492673912277,-0.000795779700244581,0.00684457862690202,0.0051241818027276675,-0.005814075746676917,-0.0005409445032658056,0.001386130262370333,0.0002983260085691608,0.00042241212732507805,4.142176879051718e-06,0.00047305434371081034,-0.0007855034839495678,-0.0011212535646524247,-0.0003953799458836782,-0.0026243288313717583,0.005843330357824028,-0.0032942407542057017,-0.019961343313693147,0.027259087971260865,0.0006517542974666668,-3.9293333859879986e-05,0.011958256020379476,-0.0019017034626207518,0.010585330567644435,-0.0006800205369760226,0.009317663140531174,0.015035250800370825,0.022627206328885485,-0.007893643127413252,0.0022742366504957534,-0.00044337253448600844,0.008247751066705389,0.0041168841981260584,0.017398663431661188,-0.007628539433953474,-0.0054191786781222495,0.001056395985078673,0.005721759460207476,-0.002420484511915455,-4.3317937423070774e-05,0.0036670189781660145,0.0024754885382001213,-0.002182665106058135,0.0003293872461969105,3.124953874755754e-05,0.003072982096033794,0.01658252831186169,0.031620786434080506,0.011405550979534329,-0.014403088084335547,-0.003027196504110319,0.0013095322932497044,-0.012723255619303764,0.012425725463373727,-0.00015996361845616036,-0.0020191770075836946,-0.0007726588466013817,0.01035055217724512,0.00345297083612639,0.002051753072997986,-0.0071531146261071266,-0.007523150142171975,-0.006519708007953096],"drawdown":0.06592579170943769,"expectancy":365.36985789565006,"fees":10.757887223179416,"funding":-62.96024012019269,"halt":null,"name":"20/60 trend","net":0.21922191473739003,"sharpe":2.5434016007157028,"slippage":7.172129395298183,"stopped_bars":0,"trades":6,"turnover":23906.416051509812},{"curve":[{"equity":10000.0,"t":1783900800000},{"equity":10000.0,"t":1783987200000},{"equity":10000.0,"t":1784073600000},{"equity":10000.0,"t":1784160000000},{"equity":10000.0,"t":1784246400000},{"equity":10000.0,"t":1784332800000},{"equity":10000.0,"t":1784419200000},{"equity":10000.0,"t":1784505600000},{"equity":10000.0,"t":1784592000000},{"equity":10000.0,"t":1784678400000},{"equity":10000.0,"t":1784764800000},{"equity":10000.0,"t":1784851200000},{"equity":10000.0,"t":1784937600000},{"equity":10000.0,"t":1785024000000},{"equity":10000.0,"t":1785110400000},{"equity":10000.0,"t":1785196800000},{"equity":10000.0,"t":1785283200000},{"equity":10000.0,"t":1785369600000},{"equity":10000.0,"t":1785456000000},{"equity":10000.0,"t":1785542400000},{"equity":10000.0,"t":1785628800000},{"equity":10000.0,"t":1785715200000},{"equity":10000.0,"t":1785801600000},{"equity":10000.0,"t":1785888000000},{"equity":10000.0,"t":1785974400000},{"equity":10000.0,"t":1786060800000},{"equity":10000.0,"t":1786147200000},{"equity":10000.0,"t":1786233600000},{"equity":10000.0,"t":1786320000000},{"equity":10000.0,"t":1786406400000},{"equity":10000.0,"t":1786492800000},{"equity":10000.0,"t":1786579200000},{"equity":10000.0,"t":1786665600000},{"equity":10000.0,"t":1786752000000},{"equity":10000.0,"t":1786838400000},{"equity":10000.0,"t":1786924800000},{"equity":10000.0,"t":1787011200000},{"equity":10000.0,"t":1787097600000},{"equity":10000.0,"t":1787184000000},{"equity":10000.0,"t":1787270400000},{"equity":10000.0,"t":1787356800000},{"equity":10000.0,"t":1787443200000},{"equity":10000.0,"t":1787529600000},{"equity":10000.0,"t":1787616000000},{"equity":10000.0,"t":1787702400000},{"equity":10000.0,"t":1787788800000},{"equity":10000.0,"t":1787875200000},{"equity":10000.0,"t":1787961600000},{"equity":10000.0,"t":1788048000000},{"equity":10000.0,"t":1788134400000},{"equity":10000.0,"t":1788220800000},{"equity":10000.0,"t":1788307200000},{"equity":10000.0,"t":1788393600000},{"equity":10000.0,"t":1788480000000},{"equity":10000.0,"t":1788566400000},{"equity":10000.0,"t":1788652800000},{"equity":10000.0,"t":1788739200000},{"equity":10000.0,"t":1788825600000},{"equity":10000.0,"t":1788912000000},{"equity":10000.0,"t":1788998400000},{"equity":10000.0,"t":1789084800000},{"equity":10000.0,"t":1789171200000},{"equity":10000.0,"t":1789257600000},{"equity":10000.0,"t":1789344000000},{"equity":10000.0,"t":1789430400000},{"equity":10000.0,"t":1789516800000},{"equity":10000.0,"t":1789603200000},{"equity":10000.0,"t":1789689600000},{"equity":10000.0,"t":1789776000000},{"equity":10000.0,"t":1789862400000},{"equity":10000.0,"t":1789948800000},{"equity":10000.0,"t":1790035200000},{"equity":10000.0,"t":1790121600000},{"equity":10000.0,"t":1790208000000},{"equity":10000.0,"t":1790294400000},{"equity":10000.0,"t":1790380800000},{"equity":10000.0,"t":1790467200000},{"equity":10000.0,"t":1790553600000},{"equity":10000.0,"t":1790640000000},{"equity":10000.0,"t":1790726400000},{"equity":10000.0,"t":1790812800000},{"equity":10000.0,"t":1790899200000},{"equity":10000.0,"t":1790985600000},{"equity":10000.0,"t":1791072000000},{"equity":10000.0,"t":1791158400000},{"equity":10000.0,"t":1791244800000},{"equity":10000.0,"t":1791331200000},{"equity":10000.0,"t":1791417600000},{"equity":10000.0,"t":1791504000000},{"equity":10000.0,"t":1791590400000},{"equity":10000.0,"t":1791676800000},{"equity":10000.0,"t":1791763200000},{"equity":10000.0,"t":1791849600000},{"equity":10000.0,"t":1791936000000},{"equity":10000.0,"t":1792022400000},{"equity":10000.0,"t":1792108800000},{"equity":10000.0,"t":1792195200000},{"equity":10000.0,"t":1792281600000},{"equity":10000.0,"t":1792368000000},{"equity":10000.0,"t":1792454400000},{"equity":10000.0,"t":1792540800000},{"equity":10000.0,"t":1792627200000},{"equity":10000.0,"t":1792713600000},{"equity":10000.0,"t":1792800000000},{"equity":10000.0,"t":1792886400000},{"equity":10000.0,"t":1792972800000},{"equity":10000.0,"t":1793059200000},{"equity":10000.0,"t":1793145600000},{"equity":10000.0,"t":1793232000000},{"equity":10000.0,"t":1793318400000},{"equity":10000.0,"t":1793404800000},{"equity":10000.0,"t":1793491200000},{"equity":10000.0,"t":1793577600000},{"equity":10000.0,"t":1793664000000},{"equity":10000.0,"t":1793750400000},{"equity":10000.0,"t":1793836800000},{"equity":10000.0,"t":1793923200000},{"equity":10000.0,"t":1794009600000},{"equity":10000.0,"t":1794096000000},{"equity":10000.0,"t":1794182400000},{"equity":10000.0,"t":1794268800000},{"equity":10000.0,"t":1794355200000},{"equity":10000.0,"t":1794441600000},{"equity":10000.0,"t":1794528000000},{"equity":10000.0,"t":1794614400000},{"equity":10000.0,"t":1794700800000},{"equity":10000.0,"t":1794787200000},{"equity":10000.0,"t":1794873600000},{"equity":10000.0,"t":1794960000000},{"equity":10000.0,"t":1795046400000},{"equity":10000.0,"t":1795132800000},{"equity":10000.0,"t":1795219200000},{"equity":10000.0,"t":1795305600000},{"equity":10000.0,"t":1795392000000},{"equity":10000.0,"t":1795478400000},{"equity":10000.0,"t":1795564800000},{"equity":10000.0,"t":1795651200000},{"equity":10000.0,"t":1795737600000},{"equity":10000.0,"t":1795824000000},{"equity":10000.0,"t":1795910400000},{"equity":10000.0,"t":1795996800000},{"equity":10000.0,"t":1796083200000},{"equity":10000.0,"t":1796169600000},{"equity":10000.0,"t":1796256000000},{"equity":10000.0,"t":1796342400000},{"equity":10000.0,"t":1796428800000},{"equity":10000.0,"t":1796515200000},{"equity":10000.0,"t":1796601600000},{"equity":10000.0,"t":1796688000000},{"equity":10000.0,"t":1796774400000},{"equity":10000.0,"t":1796860800000},{"equity":10000.0,"t":1796947200000},{"equity":10000.0,"t":1797033600000},{"equity":10000.0,"t":1797120000000},{"equity":10000.0,"t":1797206400000},{"equity":10000.0,"t":1797292800000},{"equity":10000.0,"t":1797379200000},{"equity":10000.0,"t":1797465600000},{"equity":10000.0,"t":1797552000000},{"equity":10000.0,"t":1797638400000},{"equity":10000.0,"t":1797724800000}],"daily":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"drawdown":0.0,"expectancy":null,"fees":0.0,"funding":0.0,"halt":null,"name":"Cash","net":0.0,"sharpe":0.0,"slippage":0.0,"stopped_bars":0,"trades":0,"turnover":0.0}],"selected":"Carry blend","start":1783900800000,"stress":{"drawdown":0.08067387595092324,"expectancy":-32.46573980006891,"fees":36.29852629649279,"funding":19.727842798828807,"halt":"drawdown circuit breaker","name":"Carry blend","net":-0.07791777552016538,"sharpe":-3.389010991061524,"slippage":24.198751703999122,"stopped_bars":1428,"trades":24,"turnover":40331.695884992}},"review":{"covered_hours":3.643762777777778,"rows":[{"days":0,"fees":0.5623076791084499,"fills":2,"funding":0.0579605968633824,"halt":null,"hours":3.643762777777778,"name":"Carry blend","net":0.00012239431587546257,"round_trips":0,"sharpe":null,"started":1797788760975,"version":"0194d7af1500a687","worst":0.0008216167200213453},{"days":0,"fees":0.6747087778744499,"fills":2,"funding":0.07044740588838241,"halt":null,"hours":3.643762777777778,"name":"Adaptive trend","net":0.00017238283490161876,"round_trips":0,"sharpe":null,"started":1797788760975,"version":"4edbe58c5a36a767","worst":0.0009400884283258248},{"days":0,"fees":0.33741393823169996,"fills":1,"funding":0.0374838106125,"halt":null,"hours":3.643762777777778,"name":"Relative value","net":0.00015009314983793764,"round_trips":0,"sharpe":null,"started":1797788760975,"version":"12d1b36f4e01ce3f","worst":0.0004503824429273884},{"days":0,"fees":0.33741393823169996,"fills":1,"funding":0.0374838106125,"halt":null,"hours":3.643762777777778,"name":"Ridge blend","net":0.00015009314983793764,"round_trips":0,"sharpe":null,"started":1797788760975,"version":"96279561939c58d7","worst":0.0004503824429273884},{"days":0,"fees":0.5622640829685,"fills":2,"funding":0.0602090127629412,"halt":null,"hours":3.643762777777778,"name":"Balanced","net":0.00018671548597914978,"round_trips":0,"sharpe":null,"started":1797788760975,"version":"84f061b75aa79bfa","worst":0.0007532105934150435},{"days":0,"fees":1.7996114548566,"fills":2,"funding":0.18189081008470678,"halt":null,"hours":3.643762777777778,"name":"20/60 trend","net":0.00028650157032261703,"round_trips":0,"sharpe":null,"started":1797788760975,"version":"6f7ee3751fd1bc9e","worst":0.0028247151474818377},{"days":0,"fees":0.33741393823169996,"fills":1,"funding":0.0374838106125,"halt":null,"hours":3.643762777777778,"name":"Trend consensus","net":0.00015009314983793764,"round_trips":0,"sharpe":null,"started":1797788760975,"version":"060b2591e4371484","worst":0.0004503824429273884},{"days":0,"fees":0.56230910096625,"fills":2,"funding":0.0424655106109836,"halt":null,"hours":3.3013897222222224,"name":"Adaptive breakout","net":-0.00022025036653539054,"round_trips":0,"sharpe":null,"started":1797789993518,"version":"7fa57575aac03d0d","worst":0.0008758281410222724},{"days":0,"fees":1.8000634473458998,"fills":2,"funding":-0.1321618426482952,"halt":null,"hours":3.2183644444444446,"name":"Capped long","net":-1.3358939199292763e-05,"round_trips":0,"sharpe":null,"started":1797790292409,"version":"79b3ef95fc2411d6","worst":0.0030794918490530954},{"days":0,"fees":0.0,"fills":0,"funding":0.0,"halt":null,"hours":3.643762777777778,"name":"Discovery","net":0.0,"round_trips":0,"sharpe":null,"started":1797788760975,"version":"563b5cce3d696acb","worst":0.0}],"t":1797801878521},"slippage":0.18739475900006625,"started":1797788760975,"stops":{"accounts":10,"hedge":false,"legs":15,"primary":false},"trial":{"base":{"drawdown":0.03420876296418773,"expectancy":179.36217144739095,"fees":6.4214620864785,"funding":10.272474799378326,"halt":null,"name":"Adaptive trend / 35","net":0.08968108572369547,"sharpe":4.12942498122948,"slippage":4.281055475999549,"stopped_bars":0,"trades":5,"turnover":14269.915747730003},"chosen":"Adaptive trend / 35","controls":[{"drawdown":0.2067312343609311,"expectancy":-810.2921643392301,"fees":2.890072741867792,"funding":-37.67812675391502,"halt":null,"name":"Equal buy & hold","net":-0.16205843286784602,"sharpe":-5.064163893712171,"slippage":1.9265731331849942,"stopped_bars":0,"trades":2,"turnover":6422.383870817316},{"drawdown":0.03457473280835677,"expectancy":397.6405771563259,"fees":6.523506705309704,"funding":14.149526924680892,"halt":null,"name":"20/60 trend","net":0.15905623086253035,"sharpe":5.381928860428016,"slippage":4.3491473258950615,"stopped_bars":0,"trades":4,"turnover":14496.681567354899},{"drawdown":0.0,"expectancy":null,"fees":0.0,"funding":0.0,"halt":null,"name":"Cash","net":0.0,"sharpe":0.0,"slippage":0.0,"stopped_bars":0,"trades":0,"turnover":0.0}],"data_sha256":"b6a4a6603016a16d07d8650f12d62a61f94ee2926cacfcedcf836f2a281d1f9a","historical_pass":false,"id":"b0f99674e38f58a4","ranking":[{"folds":[{"drawdown":0.030777199696625512,"expectancy":31.735520511600043,"fees":8.030523517963651,"funding":6.29186007617147,"halt":null,"name":"Adaptive trend / 35","net":0.02221486435812003,"sharpe":1.7393222078602943,"slippage":5.353702976999216,"stopped_bars":0,"trades":7,"turnover":17845.607817697004},{"drawdown":0.03179889299948524,"expectancy":-10.933724339940454,"fees":9.7003973664612,"funding":6.870921864949469,"halt":null,"name":"Adaptive trend / 35","net":-0.009840351905946409,"sharpe":-1.0159617277098851,"slippage":6.46692355799916,"stopped_bars":0,"trades":9,"turnover":21556.438592135997},{"drawdown":0.019003340785123335,"expectancy":35.95572540412589,"fees":3.52743582489615,"funding":-34.29526075576196,"halt":null,"name":"Adaptive trend / 35","net":0.010786717621237767,"sharpe":0.7165460511367235,"slippage":2.351637206999769,"stopped_bars":0,"trades":3,"turnover":7838.746277547001}],"name":"Adaptive trend / 35","score":0.0641309868760157},{"folds":[{"drawdown":0.04464100007541083,"expectancy":26.0621012307685,"fees":17.18598749114835,"funding":8.400767223385149,"halt":null,"name":"Adaptive trend / 25","net":0.0312745214769222,"sharpe":1.6740594025339366,"slippage":11.457354962998219,"stopped_bars":1,"trades":12,"turnover":38191.083313662995},{"drawdown":0.04780354947352994,"expectancy":-10.571763195664971,"fees":17.6517532398411,"funding":10.050752416557346,"halt":null,"name":"Adaptive trend / 25","net":-0.01480046847393096,"sharpe":-1.1850819067600442,"slippage":11.767823915998614,"stopped_bars":0,"trades":14,"turnover":39226.11831075799},{"drawdown":0.03640257924719814,"expectancy":7.174339825528932,"fees":11.325196738142102,"funding":-47.418844251863455,"halt":null,"name":"Adaptive trend / 25","net":0.0028697359302115727,"sharpe":0.19681937669968694,"slippage":7.55013970799914,"stopped_bars":0,"trades":4,"turnover":25167.103862538002}],"name":"Adaptive trend / 25","score":-0.5942185636300992},{"folds":[{"drawdown":0.02281535880218022,"expectancy":0.004242598136897868,"fees":8.777847742621201,"funding":2.3868081277137456,"halt":null,"name":"Balanced / 35","net":3.3940785095182945e-06,"sharpe":0.02875466679254819,"slippage":5.851899599998931,"stopped_bars":0,"trades":8,"turnover":19506.328316936},{"drawdown":0.012462035683147188,"expectancy":2.2130996842980597,"fees":9.485704887928199,"funding":3.178728234623745,"halt":null,"name":"Balanced / 35","net":0.0019917897158682535,"sharpe":0.4750463312682544,"slippage":6.323806187999222,"stopped_bars":0,"trades":9,"turnover":21079.344195396},{"drawdown":0.015799182464847572,"expectancy":-22.027154842729423,"fees":6.95632617628875,"funding":-1.582969629819327,"halt":null,"name":"Balanced / 35","net":-0.015419008389910597,"sharpe":-3.5233774621484866,"slippage":4.637538092999763,"stopped_bars":0,"trades":7,"turnover":15458.502613975}],"name":"Balanced / 35","score":-0.7799130163494745},{"folds":[{"drawdown":0.016875824517141425,"expectancy":18.255433150283352,"fees":5.3389421339251495,"funding":2.719301412327899,"halt":null,"name":"Ridge blend / 35","net":0.009127716575141677,"sharpe":0.9152784070415544,"slippage":3.5593035269995967,"stopped_bars":0,"trades":5,"turnover":11864.315853167001},{"drawdown":0.024291175113744234,"expectancy":-11.307609041103335,"fees":15.265634809611601,"funding":1.1703460441631288,"halt":null,"name":"Ridge blend / 35","net":-0.01583065265754467,"sharpe":-2.50479451493151,"slippage":10.177077809998883,"stopped_bars":0,"trades":14,"turnover":33923.632910248},{"drawdown":0.003373738083634059,"expectancy":-6.747543696959838,"fees":1.1271166475399998,"funding":0.13498359857841602,"halt":null,"name":"Ridge blend / 35","net":-0.0006747543696959837,"sharpe":-0.27332545660360336,"slippage":0.7514106479997738,"stopped_bars":0,"trades":1,"turnover":2504.7036611999997}],"name":"Ridge blend / 35","score":-0.9638535947576454},{"folds":[{"drawdown":0.019782041403394568,"expectancy":41.35750027632275,"fees":10.696332756355202,"funding":9.493781995615048,"halt":null,"name":"Carry blend / 25","net":0.041357500276322755,"sharpe":3.7117301741296784,"slippage":7.130926475999538,"stopped_bars":0,"trades":10,"turnover":23769.628347456},{"drawdown":0.01782293251696454,"expectancy":1.5984152970121124,"fees":11.986171315727848,"funding":14.380263427827934,"halt":null,"name":"Carry blend / 25","net":0.002077939886115746,"sharpe":0.2689243002210356,"slippage":7.990783250998781,"stopped_bars":0,"trades":13,"turnover":26635.936257173},{"drawdown":0.041437579373573064,"expectancy":-65.25379706321867,"fees":5.22911534715855,"funding":2.0491052288540215,"halt":null,"name":"Carry blend / 25","net":-0.03915227823793121,"sharpe":-3.460164683635811,"slippage":3.486042260999726,"stopped_bars":1,"trades":6,"turnover":11620.256327018998}],"name":"Carry blend / 25","score":-1.0876182778800525},{"folds":[{"drawdown":0.02511151693008873,"expectancy":19.097332234297937,"fees":15.5660997621483,"funding":6.188756724321341,"halt":null,"name":"Balanced / 25","net":0.026736265128017113,"sharpe":2.2526348435623667,"slippage":10.37742568199895,"stopped_bars":0,"trades":14,"turnover":34591.332804774},{"drawdown":0.02313247610765945,"expectancy":-0.9571993472662952,"fees":9.606133223694,"funding":6.659827980304939,"halt":null,"name":"Balanced / 25","net":-0.0008614794125396657,"sharpe":-0.09624743127920174,"slippage":6.404088881999236,"stopped_bars":0,"trades":9,"turnover":21346.96271932},{"drawdown":0.027251233600866676,"expectancy":-17.866762222571804,"fees":14.03244302206455,"funding":-6.461719735494664,"halt":null,"name":"Balanced / 25","net":-0.026800143333857704,"sharpe":-4.4633082878670605,"slippage":9.354940580999216,"stopped_bars":0,"trades":15,"turnover":31183.20671569901}],"name":"Balanced / 25","score":-1.216837975572893},{"folds":[{"drawdown":0.0446408715295592,"expectancy":24.283292465258153,"fees":16.940768625009902,"funding":7.700892032109388,"halt":null,"name":"Adaptive trend / 17","net":0.029139950958309783,"sharpe":1.548120831664695,"slippage":11.293873823998705,"stopped_bars":1,"trades":12,"turnover":37646.15250002199},{"drawdown":0.05169906015975456,"expectancy":-10.203979804249684,"fees":17.909501088441157,"funding":11.510968569408808,"halt":null,"name":"Adaptive trend / 17","net":-0.016326367686799494,"sharpe":-1.2909608878162009,"slippage":11.939654348998692,"stopped_bars":0,"trades":16,"turnover":39798.89130764699},{"drawdown":0.03587941043461862,"expectancy":-22.80057233347634,"fees":11.929125579710846,"funding":-46.57185436615299,"halt":null,"name":"Adaptive trend / 17","net":-0.013680343400085804,"sharpe":-0.5162493928575681,"slippage":7.952744054999132,"stopped_bars":1,"trades":6,"turnover":26509.167954913}],"name":"Adaptive trend / 17","score":-1.3492287213357368},{"folds":[{"drawdown":0.020130705871257648,"expectancy":51.793977222817276,"fees":9.43894696894515,"funding":10.473305713295717,"halt":null,"name":"Carry blend / 17","net":0.04661457950053555,"sharpe":3.865888862150285,"slippage":6.292673738999342,"stopped_bars":0,"trades":9,"turnover":20975.437708767},{"drawdown":0.022748127734938284,"expectancy":-2.5626707481365885,"fees":10.192707102523046,"funding":18.22056527217411,"halt":null,"name":"Carry blend / 17","net":-0.0025626707481365882,"sharpe":-0.2548586761846368,"slippage":6.795135650999266,"stopped_bars":0,"trades":10,"turnover":22650.460227829},{"drawdown":0.054241301046838664,"expectancy":-34.51724750051338,"fees":9.594541523075403,"funding":7.114184231394352,"halt":null,"name":"Carry blend / 17","net":-0.05177587125077007,"sharpe":-4.562291751020854,"slippage":6.396315215999529,"stopped_bars":1,"trades":15,"turnover":21321.203384612007}],"name":"Carry blend / 17","score":-1.81314862060709},{"folds":[{"drawdown":0.025115932741892277,"expectancy":17.207031964759153,"fees":15.355630348150946,"funding":7.044158103794667,"halt":null,"name":"Balanced / 17","net":0.024089844750662816,"sharpe":2.0469393322409224,"slippage":10.237110248998917,"stopped_bars":0,"trades":14,"turnover":34123.622995891},{"drawdown":0.027820619769857058,"expectancy":-6.096096128239738,"fees":12.252571153966796,"funding":8.897376160863187,"halt":null,"name":"Balanced / 17","net":-0.00792492496671166,"sharpe":-1.0166329624924573,"slippage":8.168374673999082,"stopped_bars":0,"trades":13,"turnover":27227.935897704},{"drawdown":0.04476218000890353,"expectancy":-24.460384324834802,"fees":15.20664725848725,"funding":-10.698192131469568,"halt":null,"name":"Balanced / 17","net":-0.044028691784702645,"sharpe":-3.8578417550569473,"slippage":10.137728456999136,"stopped_bars":1,"trades":18,"turnover":33792.54946330499}],"name":"Balanced / 17","score":-2.218645671570922},{"folds":[{"drawdown":0.008417614423672837,"expectancy":9.129142467574079,"fees":13.689715434591147,"funding":5.9105466720580155,"halt":null,"name":"Relative value / 17","net":0.011867885207846303,"sharpe":2.358409893653223,"slippage":9.12648915899911,"stopped_bars":0,"trades":13,"turnover":30421.589854646994},{"drawdown":0.00991572778460259,"expectancy":-2.7172764112322056,"fees":12.897061078841997,"funding":4.787876809167046,"halt":null,"name":"Relative value / 17","net":-0.004347642257971529,"sharpe":-1.2128251767739497,"slippage":8.598038309998971,"stopped_bars":0,"trades":16,"turnover":28660.135730760005},{"drawdown":0.025486303610733008,"expectancy":-26.77674856931685,"fees":9.3839775505182,"funding":0.1112761479531106,"halt":null,"name":"Relative value / 17","net":-0.02142139885545348,"sharpe":-4.0291951302051,"slippage":6.255967151999315,"stopped_bars":0,"trades":8,"turnover":20853.283445596004}],"name":"Relative value / 17","score":-2.3275486416707265},{"folds":[{"drawdown":0.028632179013214687,"expectancy":16.597982035610986,"fees":21.5304381663156,"funding":6.458214494581096,"halt":null,"name":"Ridge blend / 17","net":0.04149495508902746,"sharpe":2.785420675924724,"slippage":14.353665437998377,"stopped_bars":0,"trades":25,"turnover":47845.41814736799},{"drawdown":0.029304065899183218,"expectancy":-4.384987341200701,"fees":19.082778632224652,"funding":2.117456744424525,"halt":null,"name":"Ridge blend / 17","net":-0.008331475948281332,"sharpe":-0.9671244159204095,"slippage":12.721847594998493,"stopped_bars":0,"trades":19,"turnover":42406.174738277},{"drawdown":0.05714914624956413,"expectancy":-26.11915083948796,"fees":14.989974380788505,"funding":3.546175569566965,"halt":null,"name":"Ridge blend / 17","net":-0.05485021676292472,"sharpe":-4.771118715408313,"slippage":9.993268817998908,"stopped_bars":1,"trades":21,"turnover":33311.05417953001}],"name":"Ridge blend / 17","score":-2.3956813570999786},{"folds":[{"drawdown":0.015201749057815794,"expectancy":30.12934222793904,"fees":7.394798498714551,"funding":3.7724095112652605,"halt":null,"name":"Carry blend / 35","net":0.02109053955955733,"sharpe":2.113619447472867,"slippage":4.92988541699961,"stopped_bars":0,"trades":7,"turnover":16432.885552699},{"drawdown":0.01971602539980355,"expectancy":-12.630566664291917,"fees":9.2615373147879,"funding":6.670326104168044,"halt":null,"name":"Carry blend / 35","net":-0.011367509997862726,"sharpe":-1.873577793616809,"slippage":6.174348767999076,"stopped_bars":0,"trades":9,"turnover":20581.194032861997},{"drawdown":0.015132721375081482,"expectancy":-73.76144930798819,"fees":2.3005208924419502,"funding":0.5108598934554235,"halt":null,"name":"Carry blend / 35","net":-0.014752289861597637,"sharpe":-3.7085681852604675,"slippage":1.5336676169998287,"stopped_bars":0,"trades":2,"turnover":5112.268649871001}],"name":"Carry blend / 35","score":-2.8819556211169957},{"folds":[{"drawdown":0.028163051287417584,"expectancy":17.81137468997149,"fees":15.763824414274053,"funding":5.74571693286209,"halt":null,"name":"Ridge blend / 25","net":0.026717062034957235,"sharpe":1.8948706806146578,"slippage":10.5092421689988,"stopped_bars":0,"trades":15,"turnover":35030.720920609},{"drawdown":0.03203812459376287,"expectancy":-8.301932277719768,"fees":19.208417763780897,"funding":1.540577900818547,"halt":null,"name":"Ridge blend / 25","net":-0.014943478099895583,"sharpe":-1.878710711583915,"slippage":12.805601135998636,"stopped_bars":0,"trades":18,"turnover":42685.37280840201},{"drawdown":0.022857409126850303,"expectancy":-15.750117497074966,"fees":10.78728572588355,"funding":1.3189951528885633,"halt":null,"name":"Ridge blend / 25","net":-0.020475152746197454,"sharpe":-3.3605482733769927,"slippage":7.191506888999257,"stopped_bars":0,"trades":13,"turnover":23971.746057518998}],"name":"Ridge blend / 25","score":-2.909379997030107},{"folds":[{"drawdown":0.002040261890162487,"expectancy":17.83857298038882,"fees":7.585081331986347,"funding":3.3228351596839607,"halt":null,"name":"Relative value / 35","net":0.012487001086272176,"sharpe":5.017508723649546,"slippage":5.056732964999541,"stopped_bars":0,"trades":7,"turnover":16855.736293303},{"drawdown":0.005831016496392616,"expectancy":-10.348631710595509,"fees":5.6331177619752,"funding":3.3488869369738286,"halt":null,"name":"Relative value / 35","net":-0.005174315855297755,"sharpe":-1.7459505096092607,"slippage":3.7554077279996356,"stopped_bars":0,"trades":5,"turnover":12518.039471056001},{"drawdown":0.025905156661298667,"expectancy":-42.42135486747829,"fees":5.60501198121015,"funding":1.0697839528094073,"halt":null,"name":"Relative value / 35","net":-0.021210677433739146,"sharpe":-3.876102554154613,"slippage":3.73665630899953,"stopped_bars":0,"trades":5,"turnover":12455.582180467}],"name":"Relative value / 35","score":-3.117443768281778},{"folds":[{"drawdown":0.011529719503064362,"expectancy":8.321968108271358,"fees":11.9198713506228,"funding":5.75742209330103,"halt":null,"name":"Relative value / 25","net":0.008321968108271358,"sharpe":2.0475424340350226,"slippage":7.946589659999294,"stopped_bars":0,"trades":10,"turnover":26488.603001383995},{"drawdown":0.010765524883970201,"expectancy":-9.016402877422728,"fees":10.583238146510697,"funding":4.2991108668295865,"halt":null,"name":"Relative value / 25","net":-0.009918043165165,"sharpe":-3.061761481713047,"slippage":7.055484371999393,"stopped_bars":0,"trades":11,"turnover":23518.306992245998},{"drawdown":0.03026626460814097,"expectancy":-37.45598406256665,"fees":8.91864226683765,"funding":0.36388304787263437,"halt":null,"name":"Relative value / 25","net":-0.026219188843796655,"sharpe":-4.420151561898215,"slippage":5.945739218999163,"stopped_bars":0,"trades":7,"turnover":19819.205037417}],"name":"Relative value / 25","score":-4.2339967790243875}],"stress":{"drawdown":0.03420935229510469,"expectancy":177.0930299956006,"fees":12.8367967698036,"funding":10.26347403579532,"halt":null,"name":"Adaptive trend / 35","net":0.0885465149978003,"sharpe":4.0777213501253415,"slippage":8.558187287999848,"stopped_bars":0,"trades":5,"turnover":14263.107522004},"validation_start":1792022400000,"week":1797206400000},"uptime":{"clean":true,"credited_ms":13117546,"detail":"3.64 h verified","excluded_ms":{},"passed":false,"projected_ms":13117546,"recent_ms":13117546,"through":1797801878521},"version":"0194d7af1500a687"};
+const $ = id => document.getElementById(id);
+const finite = Number.isFinite;
+const array = a => Array.isArray(a) ? a : [];
+const escapeHTML = s => String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (n,d=2) => finite(n) ? n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}) : "—";
+const sign = n => n<0 ? "−" : n>0 ? "+" : "";
+const money = (n,signed=false) => finite(n) ? (signed?sign(n):n<0?"−":"")+"$"+fmt(Math.abs(n)) : "—";
+const pct = (n,d=2,signed=false) => finite(n) ? (signed&&n>0?"+":"")+fmt(n*100,d)+"%" : "—";
+const qty = n => finite(n) ? n.toLocaleString("en-US",{maximumFractionDigits:8}) : "—";
+const compact = n => finite(n) ? n.toLocaleString("en-US",{notation:"compact",maximumFractionDigits:2}) : "—";
+const tone = n => n<0?"down":n>0?"up":"";
+const colored = (s,n) => '<span class="'+tone(n)+'">'+s+'</span>';
+const empty = msg => '<div class="empty">'+msg+'</div>';
+const stamp = (n,options={month:"short",day:"numeric",year:"numeric"}) => finite(n)&&n>0 ? new Date(n).toLocaleString("en-GB",{...options,timeZone:"UTC"}) : "—";
+const time = n => stamp(n,{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+const period = (a,b) => finite(a)&&finite(b) ? stamp(a)+" – "+stamp(b) : "Period unavailable";
+const pressed = (id,x) => $(id).setAttribute("aria-pressed",String(x));
+function renderTable(id,labels,rows){
+  $(id).innerHTML='<table><thead><tr>'+labels.map(l=>'<th scope="col">'+l+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>';
+  $(id).querySelectorAll("td").forEach(cell=>cell.dataset.label=labels[cell.cellIndex]);
+}
+const ratio = (n,total) => (total>0&&finite(n)?Math.max(0,Math.min(100,100*n/total)):0)+"%";
+
+let data = {}, mode = null, feedError = "", activity = "events", selected = "", muted = new Set();
+function stopStatus(d){
+  const h=d.hedge||{}, rows=array(h.rows), s=d.stops||{};
+  const legs=rows.reduce((n,r)=>n+(r.spot!==0)+(r.perp!==0),0);
+  const group=(label,count,expected,open,t,marker,halt,error)=>{
+    const age=(snapshot?d.now:Date.now())-t;
+    const unknown=!finite(open)||count!==expected||typeof marker!=="boolean";
+    const detail=unknown?"Status unavailable":snapshot?"Saved observation":feedError||!t||age<0||age>180000?"Last known only":
+      error?"Check worker":marker&&halt?"Stop latched":marker?"Stop requested":halt?"Halt recorded":"No manual stop";
+    return '<div><div><b>'+label+'</b><small>'+expected+' accounts</small></div><div><b>'+
+      (unknown?"—":open+' open leg'+(open===1?'':'s'))+'</b><small>'+detail+'</small></div></div>';
+  };
+  $("stopGroups").innerHTML=group("BTC / ETH",s.accounts,10,s.legs,d.last_ok,s.primary,d.halt,d.error)
+    +group("HYPE",rows.length,3,legs,h.t,s.hedge,h.operator,h.error||h.pending);
+  $("stopNote").textContent=snapshot?"Saved counts only. Open the host dashboard for current readings.":
+    "Each spot and perpetual position counts separately, including matched pairs.";
+}
+function status(){
+  const d=data, age=((snapshot?d.now:Date.now())-d.last_ok)/1000;
+  stopStatus(d);
+  let state="Feed current", level="ok";
+  if(d.halt){state="Trading halted";level="bad"}
+  else if(d.stops?.primary){state="Stop requested";level="bad"}
+  else if(feedError){state="Monitor disconnected";level="bad"}
+  else if(d.error||d.healthy===false){state="Service degraded";level="bad"}
+  else if(!d.last_ok){state="Awaiting market data";level="stale"}
+  else if(!finite(age)||age>180||age< -30){state="Stale market data";level="stale"}
+  else if(snapshot){state="Paper account";level="snapshot"}
+  else if(!d.healthy){state="Health unknown";level="stale"}
+  $("state").dataset.level=level;
+  $("state").textContent=(snapshot?"Saved snapshot · ":"")+state;
+  $("timestamp").textContent=d.last_ok?"Last update "+stamp(d.last_ok)+" · "+time(d.last_ok).slice(-8)+" UTC":"No successful update yet";
+  const copyWarning=Object.values(d.recovery||{}).some(x=>x.error)?"Check the recovery copies. A missing or inconsistent history can block the next paper cycle.":null;
+  const stopWarning=d.stops?.primary||d.stops?.hedge?"Stop marker present. Check remaining positions in How to halt.":null;
+  const warnings=[feedError,d.halt,d.error,stopWarning,copyWarning,level==="stale"&&d.last_ok?"Last reliable observation is outside the freshness window. Treat the displayed balances and signals as historical.":null].filter(Boolean);
+  $("warning").textContent=warnings.join(" · ");
+  $("warning").hidden=!warnings.length;
+}
+
+function overview(d){
+  const change=d.initial>0&&finite(d.equity)?d.equity-d.initial:null;
+  const metric=(label,value,detail)=>'<div class="metric"><p>'+label+'</p><strong>'+value+'</strong><small>'+detail+'</small></div>';
+  $("metrics").innerHTML=[
+    metric("Paper equity",money(d.equity),colored(money(change,true),change)+" since inception"),
+    metric("Daily return",colored(pct(d.day_return,2,true),d.day_return),"Drawdown <b>"+pct(d.drawdown)+"</b>"),
+    metric("Gross exposure",money(d.gross),"Leverage <b>"+(finite(d.leverage)?fmt(d.leverage)+"×":"—")+"</b>"),
+    metric("Fees &amp; slippage",money(finite(d.fees)&&finite(d.slippage)?d.fees+d.slippage:null),"Net funding "+colored(money(d.funding,true),d.funding))
+  ].join("");
+  const checks=array(d.gates), n=checks.filter(g=>g.ok===true).length;
+  $("progress").textContent=checks.length?n+" / "+checks.length+" passed":"Pending";
+  $("passed").style.width=ratio(n,checks.length);
+  $("checks").innerHTML=checks.length?checks.map(g=>'<li><span class="icon '+(g.ok?"":"wait")+'" aria-label="'+(g.ok?"Passed":"Pending")+'">'+(g.ok?"✓":"–")+'</span><div><b>'+escapeHTML(g.name)+'</b><small>'+escapeHTML(g.detail)+'</small></div></li>').join(""):"<li>Awaiting validation checks</li>";
+  const audit=d.uptime||{}, estimate=audit.projected_ms/3600000;
+  const hourText=h=>finite(h)?fmt(Math.floor(h*100)/100,2):"—";
+  $("hourLabel").textContent=audit.clean?"Estimated time":"Verified time";
+  $("covered").textContent=hourText(estimate)+" / 720 h";
+  $("hours").style.width=ratio(estimate,720);
+  const losses=Object.entries(audit.excluded_ms||{}).map(([key,n])=>{
+    const label=({gap:"gap",daily_loss:"daily stop",stop:"halt",funding:"funding",feed:"feed",worker:"other"})[key]||"other";
+    return label+" "+fmt(n/60000,1)+" min";
+  });
+  $("auditNote").textContent=audit.through?"Audited through "+time(audit.through).slice(0,-3)+" UTC"+
+    (losses.length?". Excluded "+losses.join(", "):"")+".":"Awaiting the first successful replay.";
+}
+
+let showClosed=false;
+function positionSummary(p){
+  pressed("openPnl",!showClosed);pressed("closedPnl",showClosed);
+  $("pnlSummary").textContent="";$("pnlNote").hidden=true;
+  if(!p?.ok){$("byPosition").innerHTML=empty("Position breakdown unavailable");return}
+  const rows=array(showClosed?p.closed:p.open);
+  const subtotal=(name,value)=>name+" "+money(value,true);
+  $("pnlSummary").textContent=(p.pending?"Provisional · ":"")+subtotal("Open",p.open_known_net)+" · "+
+    subtotal("Closed",p.closed_known_net)+" · "+subtotal("All positions",p.known_net);
+  $("pnlNote").hidden=false;
+  $("pnlNote").textContent=(showClosed?"Showing the latest "+rows.length+" of "+p.closed_count+" closed positions. ":"Open positions use the latest mark and exclude future exit costs. ")+
+    "Price P&L includes partial exits at reference prices. Net adds funding and deducts fees and slippage."+
+    (p.pending?" Totals exclude "+p.pending+" outstanding funding payment"+(p.pending===1?"":"s")+".":"");
+  if(!rows.length){$("byPosition").innerHTML=empty(showClosed?"No positions have closed yet.":"No open positions.");return}
+  renderTable("byPosition",["Contract","Opened UTC",...(showClosed?["Closed UTC"]:[]),"Price P&L","Funding","Fees","Slippage","Net P&L"],rows.map(x=>
+    '<tr><td><b>'+escapeHTML(x.coin)+'</b> · '+escapeHTML(x.side)+'</td><td>'+time(x.opened)+'</td>'+
+    (showClosed?'<td>'+time(x.closed)+'</td>':'')+'<td>'+money(x.price_pnl,true)+'</td><td>'+
+    (x.pending?"Pending":money(x.funding,true))+'</td><td>'+money(x.fees)+'</td><td>'+money(x.slippage)+'</td><td>'+
+    (x.pending?"Pending":colored(money(x.net,true),x.net))+'</td></tr>'));
+}
+function markets(d){
+  positionSummary(d.contribution);
+  $("model").textContent=(d.model||"Unassigned")+(d.version?" · "+d.version.slice(0,8):"");
+  const list=array(d.markets);
+  const pair=(name,value)=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>';
+  $("markets").innerHTML=list.map(m=>{
+    const symbol=m.coin==="BTC"?'<span class="symbol btc" aria-hidden="true">₿</span>':m.coin==="ETH"?'<span class="symbol eth" aria-hidden="true">Ξ</span>':"";
+    const direction=m.signal==="long"?"up":m.signal==="short"?"down":"";
+    return '<article class="panel pad market"><div class="between"><div class="flex">'+symbol+
+      '<h3>'+escapeHTML(m.coin)+' <small>PERP</small></h3><span class="pill">'+escapeHTML(m.regime)+'</span></div>'+
+      '<div class="price">'+money(m.mark)+'</div></div><dl>'+
+      pair("24h volume",finite(m.volume)?"$"+compact(m.volume):"—")+pair("Open interest",compact(m.oi)+" "+escapeHTML(m.coin))+
+      pair("Hourly funding",pct(m.funding,5,true))+pair("Bid–ask spread",finite(m.spread_bps)?fmt(m.spread_bps)+" bps":"—")+
+      pair("Book imbalance",pct(m.imbalance,1,true))+pair("OI and price stress proxy",pct(m.stress,1))+
+      '<div class="liq"><dt>1h liquidations · Hyperliquid Watch</dt><dd>'+(finite(m.liquidation_usd)?money(m.liquidation_usd):'<small>Unavailable</small>')+'</dd></div>'+
+      '</dl><div class="signal"><div class="between"><div class="flex"><span class="pill '+direction+'">'+escapeHTML(m.signal)+
+      '</span><span>Signal strength '+pct(m.confidence,0)+'</span></div><span>Target <b>'+money(m.target,true)+'</b></span></div><p>'+
+      escapeHTML(m.reason)+'</p></div></article>';
+  }).join("")||'<div class="panel empty">Awaiting market snapshots</div>';
+  $("count").textContent=list.length?list.filter(m=>finite(m.position)&&m.position!==0).length+" open":"No position data";
+  if(!list.length){$("positions").innerHTML=empty("Awaiting account state");return}
+  renderTable("positions",["Contract","Side","Units","Entry","Mark","Notional","Unrealized P&L"],list.map(m=>
+    '<tr><td><b>'+escapeHTML(m.coin)+'</b></td><td>'+colored(!finite(m.position)?"—":m.position>0?"Long":m.position<0?"Short":"Flat",m.position)+'</td><td>'+
+    qty(m.position)+'</td><td>'+(m.position?money(m.entry):"—")+'</td><td>'+money(m.mark)+'</td><td>'+money(m.notional,true)+'</td><td>'+colored(money(m.unrealized,true),m.unrealized)+'</td></tr>'));
+}
+
+function research(r){
+  $("compare").hidden=!array(r?.rows).some(row=>array(row.curve).length);
+  $("study").textContent=r?period(r.start,r.end)+" · "+(r.passed===true?"Validation passed":r.passed===false?"Validation unmet":"Awaiting validation"):"";
+  $("validation").hidden=true;
+  if(!array(r?.rows).length){$("results").innerHTML=empty("No historical evaluation recorded");return}
+  renderTable("results",["Strategy","Net return","Sharpe","Drawdown","Trades","Expectancy"],r.rows.map(row=>{
+    const winner=row.name===r.selected;
+    return '<tr class="'+(winner?"selected":"")+'"><td><b>'+escapeHTML(row.name)+'</b>'+(winner?'<span class="pill">Selected</span>':'')+
+      '</td><td>'+colored(pct(row.net,2,true),row.net)+'</td><td>'+fmt(row.sharpe)+'</td><td>'+pct(row.drawdown)+'</td><td>'+fmt(row.trades,0)+'</td><td>'+colored(money(row.expectancy,true),row.expectancy)+'</td></tr>';
+  }));
+  const details=[];
+  if(finite(r.base?.net))details.push("<div><dt>Corrected four-hour return</dt><dd>"+pct(r.base.net,3,true)+"</dd></div>");
+  if(finite(r.stress?.net))details.push("<div><dt>Return at double fees and slippage</dt><dd>"+colored(pct(r.stress.net,2,true),r.stress.net)+"</dd></div>");
+  if(array(r.mean_daily_95).length===2)details.push("<div><dt>95% bootstrap interval for mean daily return</dt><dd>"+pct(r.mean_daily_95[0],3,true)+" to "+pct(r.mean_daily_95[1],3,true)+"</dd></div>");
+  const checks={positive_net:"positive expectancy",beats_benchmarks:"benchmark outperformance",twenty_round_trips:"20 completed trades",stress_profitable:"profit at double costs",positive_lower_bound:"positive lower confidence bound",no_halt:"no risk halt",fresh_sample:"fresh independent sample"};
+  const unmet=Object.entries(checks).filter(([k])=>r.checks?.[k]===false).map(([,v])=>v);
+  $("validation").innerHTML="<dl>"+details.join("")+"</dl>"+(unmet.length?'<p class="small">The selected strategy fell short on '+unmet.join(", ")+".</p>":"");
+  $("validation").hidden=!details.length&&!unmet.length;
+}
+
+let calForward=false;
+function reliability(c){
+  $("calibration").hidden=!c;
+  if(!c)return;
+  pressed("calHistory",!calForward);pressed("calForward",calForward);
+  const scheduled=c.phase==="scheduled", broken=c.phase==="invalid"||c.phase==="unavailable";
+  const sample=calForward?c.observed:c.historical, totals=sample?.active;
+  $("calCaption").textContent=calForward?"BTC and ETH · "+fmt(c.days,0)+" of "+fmt(c.horizon,0)+" days scored":
+    "BTC and ETH · 159 complete days · Historical diagnostic";
+  const messages=[];
+  if(broken)messages.push('<span class="down">Forward record '+escapeHTML(c.phase)+'. No validation claim is available.</span>');
+  if(scheduled)messages.push("Forward recording starts "+escapeHTML(time(c.start))+" UTC.");
+  else if(c.phase==="observing"||c.phase==="complete")messages.push(fmt(c.issued,0)+" daily forecasts saved · "+fmt(c.days,0)+" outcomes recorded.");
+  if(calForward&&c.latest){
+    const legs=array(c.latest.data?.legs).map(x=>'<b>'+escapeHTML(x.coin)+'</b> '+(x.fraction===0?"abstained":x.side===1?"long":"short")+
+      " · "+pct(x.probability,1)+" estimated wins · "+pct(x.expectancy,2,true)+" estimated net");
+    messages.push("Latest estimate · "+escapeHTML(time(c.latest.created))+" UTC<br>"+legs.join("<br>"));
+  }
+  if(totals?.n)messages.push('<span class="key"></span> Observed win rate &nbsp; <span class="key line"></span> Predicted win rate · Scale from 0% to 100%');
+  $("calNow").innerHTML=messages.map(s=>"<p>"+s+"</p>").join("");
+  if(!array(sample?.bands).some(b=>b.n)){
+    $("calTable").innerHTML=empty(broken?"Unable to verify scores":scheduled?"Awaiting the first forecast":"Awaiting a complete 24-hour observation");
+  }else{
+    const names=["Abstained","0.17 to <0.25","0.25 to <0.35","0.35 and above"];
+    renderTable("calTable",["Signal strength","Signals","Win rates","Predicted","Observed","Mean net return"],sample.bands.map((b,i)=>{
+      const bar=b.n?'<span class="scale" aria-hidden="true"><b style="width:'+ratio(b.win_rate,1)+'"></b><i style="left:'+ratio(b.predicted,1)+'"></i></span>':"—";
+      return '<tr><td><b>'+escapeHTML(names[i])+'</b></td><td>'+fmt(b.n,0)+'</td><td>'+bar+'</td><td>'+pct(b.predicted,1)+'</td><td>'+pct(b.win_rate,1)+'</td><td>'+colored(pct(b.mean,2,true),b.mean)+'</td></tr>';
+    }));
+  }
+  $("calScore").textContent=totals?.n?fmt(totals.wins,0)+" of "+fmt(totals.n,0)+" active signals profitable. Brier score "+fmt(totals.brier,5)+
+    " versus "+fmt(totals.reference,5)+" for the rolling win rate. Lower scores mean smaller prediction errors.":"Research only. Scores need completed outcomes.";
+}
+function prospective(c){
+  $("cohort").hidden=!c;
+  if(!c)return;
+  const errors=array(c.errors);
+  const scheduled=c.phase==="scheduled", invalid=errors.length>0||c.phase==="invalid";
+  const complete=!invalid&&c.phase==="complete"&&c.days===c.horizon&&c.horizon===90&&c.elapsed>=c.horizon;
+  $("cohortPhase").className="pill"+(invalid?" down":"");
+  $("cohortPhase").textContent=invalid?"Invalid":scheduled?"Scheduled":complete?"Complete":c.phase==="observing"?"Observing":"Pending";
+  $("cohortIntro").textContent=invalid?"The scoring window failed validation. Figures are for diagnosis only.":
+    scheduled?"All accounts start scoring together at the next UTC midnight. The prospective review runs for 90 days.":
+    complete?"Final scores cover the same 90 days of forward paper trading for all accounts.":
+    "Forward paper results are provisional. Models receive a final score after 90 valid days.";
+  $("cohortDays").textContent=fmt(c.days,0)+" / "+fmt(c.horizon,0);
+  $("cohortElapsed").textContent=fmt(c.elapsed,0)+" calendar days closed";
+  $("cohortBar").style.width=ratio(c.days,c.horizon);
+  $("cohortStart").textContent=stamp(c.start);
+  $("cohortInterim").textContent=stamp(c.interim);
+  $("cohortEnd").textContent=stamp(c.end);
+  $("cohortMeta").textContent=[c.id?"Review "+c.id:"",c.asof?"As of "+stamp(c.asof)+" · "+time(c.asof).slice(-8)+" UTC":""].filter(Boolean).join(" · ");
+  $("cohortIssues").hidden=!errors.length;
+  $("cohortIssues").innerHTML=errors.length?"<b>Validation issues</b><ul>"+errors.map(e=>"<li>"+escapeHTML(e)+"</li>").join("")+"</ul>":"";
+  const rows=array(c.rows);
+  if(!rows.length){$("cohortResults").innerHTML=empty("No matched results available");return}
+  const showNumbers=!scheduled&&c.days>0;
+  renderTable("cohortResults",["Strategy","Net return","Sharpe","Stress return","Drawdown","Trades","Expectancy","Review"],rows.map(r=>{
+    const benchmark=r.role==="benchmark",failures=array(r.failures);
+    const name='<b>'+escapeHTML(r.name)+'</b><small>'+(benchmark?"Benchmark":"Model")+'</small>';
+    const numbers=showNumbers?[colored(pct(r.net,3,true),r.net),fmt(r.sharpe),pct(r.stress,3,true),pct(r.drawdown,3),fmt(r.trades,0),money(r.expectancy,true)]:Array(6).fill("—");
+    let decision=benchmark?"Control":invalid?"Invalid":scheduled?"Awaiting start":"Pending";
+    if(complete&&r.role==="model"){
+      decision=r.eligible===true&&!failures.length?'<b class="up">Passed review</b>':r.eligible===false||failures.length?"Criteria unmet":"Pending";
+    }
+    if(!scheduled&&failures.length)decision+='<small>'+failures.map(escapeHTML).join(" · ")+'</small>';
+    return "<tr><td>"+[name,...numbers,decision].join("</td><td>")+"</td></tr>";
+  }));
+  $("cohortResults").querySelector("table").setAttribute("aria-labelledby","cohortTitle");
+}
+
+function recoveryReport(copies){
+  $("recovery").hidden=!copies;
+  if(!copies)return;
+  $("recoveryRows").innerHTML=Object.entries(copies).map(([kind,x])=>{
+    const label=kind==="primary"?"BTC / ETH":"HYPE";
+    const state=x.error?"Check history":x.current?"In sync":x.pending?"Copy pending":"Stale";
+    const details=x.error?escapeHTML(x.error):'Record '+fmt(x.id,0)+' of '+fmt(x.live_id,0)+' · '+time(x.saved)+' UTC<br><span class="mono">'+escapeHTML(x.hash.slice(0,20))+'…</span>';
+    return '<article><div class="between"><b>'+label+'</b><span class="pill '+(x.current?'up':'down')+'">'+state+'</span></div><p class="small">'+details+'</p></article>';
+  }).join("");
+}
+
+function hedgeReport(h){
+  $("hedge").hidden=!h;
+  if(!h)return;
+  const rows=array(h.rows);
+  const alert=h.error||(h.operator?"Stop requested":rows.some(r=>r.mismatch)?"Unhedged":rows.some(r=>r.halt)?"Risk halt":null);
+  $("hedgeHealth").textContent=alert||"Paper only";
+  $("hedgeHealth").className="pill"+(alert?" down":"");
+  $("hedgeAsOf").textContent=h.t?"Observed "+fmt(h.hours,2)+" h · "+time(h.t)+" UTC · "+fmt(h.gaps,0)+" gaps":"No verified observations";
+  if(!rows.length){$("hedgeTable").innerHTML=empty("No verified accounts");return}
+  renderTable("hedgeTable",["Policy","Spot HYPE","Perp HYPE","Equity","Gross","Funding","Fees","Fills"],rows.map(r=>
+    '<tr class="'+(r.name==="Forecast carry"?"selected":"")+'"><td><b>'+escapeHTML(r.name)+'</b>'+
+    (r.halt?'<br><span class="down">'+escapeHTML(r.halt)+'</span>':'')+'</td><td>'+qty(r.spot)+'</td><td>'+qty(r.perp)+'</td><td>'+money(r.equity)+'</td><td>'+money(r.gross)+'</td><td>'+colored(money(r.funding,true),r.funding)+'</td><td>'+money(r.fees)+'</td><td>'+fmt(r.fills,0)+'</td></tr>'));
+}
+
+function carryReport(c){
+  $("carry").hidden=!c;
+  if(!c)return;
+  const issue=array(c.issues).length,stale=c.phase==="stale",bad=issue||c.failures||stale||c.phase==="unavailable";
+  $("carryState").textContent=c.phase;
+  $("carryState").className="pill"+(bad?" down":c.phase==="observing"?" up":"");
+  $("carryDates").textContent=c.start?stamp(c.start)+" – "+stamp(c.end)+" · UTC":"";
+  $("carryProgress").innerHTML="";$("carryEvidence").innerHTML="";
+  if(!c.start){$("carryDetails").textContent="Observer evidence unavailable. Check the research worker.";return}
+  const tile=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>';
+  const usable=Object.values(c.usable).reduce((a,b)=>a+b,0);
+  $("carryProgress").innerHTML=tile("Daily forecasts",fmt(c.issued,0)+" / "+c.horizon)+
+    tile("Book rounds attempted",fmt(c.samples,0)+" / "+c.horizon)+
+    tile("Usable pairs sampled",c.samples?fmt(usable,0)+" / "+fmt(c.samples*c.coins.length,0):"Awaiting quotes")+
+    tile("Reviews saved",fmt(c.reviews.length,0)+" / 3");
+  const detail=[];
+  if(stale)detail.push("Recorder overdue. Counts show the last known state.");
+  if(issue)detail.push(fmt(issue,0)+" missed or late records. The study cannot pass.");
+  if(c.failures)detail.push(fmt(c.failures,0)+" failed book requests. The study cannot pass.");
+  if(c.issued){
+    const signal=s=>s?"Eligible":"Abstain";
+    renderTable("carryEvidence",["Market","Original entry","Adjusted entry","Expected hold","Usable quotes"],c.coins.map(k=>{
+      const p=c.forecasts[k];return '<tr><td><b>'+escapeHTML(k)+'</b></td><td>'+signal(p.original)+'</td><td>'+
+        signal(p.adjusted)+'</td><td>'+fmt(p.expected_days,1)+' days</td><td>'+fmt(c.usable[k],0)+' / '+fmt(c.samples,0)+'</td></tr>';
+    }));
+    detail.push("Latest forecast "+time(c.latest)+" UTC. Eligibility assumes a flat account and precedes execution checks.");
+  }else{detail.push(c.coins.join(" · ")+". Forecasts must arrive before 03:45 UTC. Book sampling starts at 04:01 UTC.")}
+  if(c.next){
+    const what=c.next[0].endsWith("books")?"Book sampling":c.next[0].endsWith("forecast")?"Forecast collection":"Final settlement";
+    detail.push(what+" opens "+time(c.next[1])+" UTC.");
+  }
+  for(const r of c.reviews)detail.push("Day "+fmt(r.days,0)+" adjusted return "+pct(r.net.adjusted,3,true)+
+      " across "+fmt(r.trades,0)+" closed positions. "+(r.days<c.horizon?"Interim only.":r.passes_statistical_screen?"Statistical screen passed. Research review only.":"Statistical screen failed."));
+  $("carryDetails").textContent=detail.join(" ");
+}
+
+function comparison(d){
+  const rows=array(d.review?.rows), t=d.trial;
+  $("shadow").hidden=!rows.length;
+  if(!rows.length)return;
+  $("trial").textContent=t?.chosen?"Weekly search · "+t.chosen+" · "+(t.historical_pass?"Passed historical screen":"Failed historical screen"):"Collecting observations";
+  renderTable("mirrors",["Model","Observed h","Net return","Sharpe","Max drawdown","Fills","Round trips","Net funding"],rows.map(x=>
+    '<tr class="'+(x.name===d.model?'selected':'')+'"><td><b>'+escapeHTML(x.name)+'</b></td><td>'+fmt(x.hours,2)+'</td><td>'+colored(pct(x.net,3,true),x.net)+
+    '</td><td>'+fmt(x.sharpe)+'</td><td>'+pct(x.worst,3)+'</td><td>'+fmt(x.fills,0)+'</td><td>'+fmt(x.round_trips,0)+
+    '</td><td>'+money(x.funding,true)+'</td></tr>'));
+}
+
+function ledger(){
+  const showFills=activity==="fills", list=array(data[activity]);
+  pressed("events",!showFills);pressed("fills",showFills);
+  if(!list.length){$("ledger").innerHTML=empty(showFills?"No simulated fills recorded":"No activity recorded");return}
+  const rows=list.map(r=>{
+    const start='<tr><td><time>'+time(r.t)+'</time></td>';
+    if(showFills)return start+'<td>'+escapeHTML(r.coin)+'</td><td>'+colored(r.qty>0?"Buy":r.qty<0?"Sell":"—",r.qty)+'</td><td>'+
+      qty(r.qty)+'</td><td>'+money(r.px)+'</td><td>'+money(r.fee)+'</td><td>'+money(r.slippage)+'</td><td>'+colored(money(r.realized,true),r.realized)+'</td></tr>';
+    return start+'<td class="left"><span class="pill">'+escapeHTML(r.kind)+'</span></td><td class="left">'+escapeHTML(r.coin)+'</td><td class="message left">'+escapeHTML(r.message)+'</td></tr>';
+  });
+  $("ledger").dataset.tab=activity;
+  renderTable("ledger",showFills?["UTC","Contract","Side","Units","Price","Fee","Slippage","Realized P&L"]:["UTC","Event","Contract","Details"],rows);
+  if(!showFills)$("ledger").querySelectorAll("th").forEach(el=>el.className="left");
+}
+
+const plot=$("plot"), svg=plot.querySelector("svg"), hint=$("hint");
+const inks=["#027e6f","#6465bb","#bf6924","#3975aa","#b34c73","#778b40"];
+let series=[], hoverIndex=null, points=[], xPixel;
+function chart(){
+  const r=data.research, curves=array(r?.rows).filter(row=>array(row.curve).length);
+  const paper=array(data.curve);
+  if(!mode)mode=curves.length&&paper.length<24?"holdout":"paper";
+  if(!curves.length)mode="paper";
+  if(selected!==r?.selected){selected=r?.selected;muted.clear()}
+  const study=mode==="holdout";
+  $("holdout").disabled=!curves.length;
+  pressed("paper",!study);pressed("holdout",study);
+  const rows=study?curves.sort((a,b)=>Number(b.name===selected)-Number(a.name===selected)):[{name:"Paper account",curve:paper}];
+  series=rows.map((row,i)=>({
+    name:row.name,color:inks[i%inks.length],
+    values:row.curve.filter(p=>finite(p.equity)&&finite(p.t)&&data.initial>0)
+      .map(p=>({t:p.t,y:p.equity/data.initial-1})).sort((a,b)=>a.t-b.t)
+  })).filter(s=>s.values.length);
+  $("chartSub").textContent=study?"Historical return · "+period(r.start,r.end):"Paper return · "+period(data.started,data.last_ok);
+  $("chartFoot").textContent=study?"Holdout simulation from "+money(data.initial)+". These returns are separate from the paper account.":
+    "Paper account since "+stamp(data.started)+" · Fees "+money(data.fees)+" · Slippage "+money(data.slippage)+" · Funding "+money(data.funding,true);
+  if(series.every(s=>muted.has(s.name)))muted.clear();
+  $("legend").innerHTML=series.map((s,i)=>{
+    const label=escapeHTML(s.name)+' <span>'+pct(s.values.at(-1).y,2,true)+'</span>';
+    return '<button style="--c:'+s.color+'" data-index="'+i+'" aria-pressed="'+!muted.has(s.name)+'"'+(series.length===1?' tabindex="-1" aria-disabled="true"':'')+'>'+label+'</button>';
+  }).join("");
+  draw();
+}
+$("legend").addEventListener("click",e=>{
+  const button=e.target.closest("button");
+  if(!button)return;
+  const s=series[+button.dataset.index];
+  if(muted.has(s.name))muted.delete(s.name);
+  else if(series.some(v=>v!==s&&!muted.has(v.name)))muted.add(s.name);
+  button.setAttribute("aria-pressed",String(!muted.has(s.name)));
+  draw();
+});
+function draw(){
+  const w=plot.clientWidth,h=plot.clientHeight;
+  plot.querySelector(".empty")?.remove();
+  const active=series.filter(s=>!muted.has(s.name));
+  const values=active.flatMap(s=>s.values);
+  points=[...new Set(values.map(p=>p.t))].sort((a,b)=>a-b);
+  hint.hidden=true;hoverIndex=null;svg.innerHTML="";
+  if(points.length<2||w<120||h<100){
+    const next=mode==="paper"&&data.research?" Select Holdout for historical results.":"";
+    plot.insertAdjacentHTML("beforeend",empty("<b>Waiting for observations</b><span>A curve needs two recorded timestamps."+next+"</span>"));
+    return;
+  }
+  const t0=points[0],t1=points.at(-1),span=t1-t0;
+  let low=0,high=0;
+  for(const p of values){low=Math.min(low,p.y);high=Math.max(high,p.y)}
+  if(high-low<.0002){high+=.0001;low-=.0001}
+  const raw=(high-low)/4, unit=10**Math.floor(Math.log10(raw));
+  const step=[1,2,2.5,5,10].find(n=>n*unit>=raw)*unit;
+  low=Math.floor(low/step)*step;high=Math.ceil(high/step)*step;
+  const left=9, right=w-64, top=16,bottom=h-38;
+  xPixel=t=>left+(t-t0)/span*(right-left);
+  const y=v=>bottom-(v-low)/(high-low)*(bottom-top);
+  const fixed=v=>v.toFixed(2);
+  const fontColor="#61727f";
+  let html='<defs><linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="'+active[0].color+'" stop-opacity=".16"/><stop offset="1" stop-color="'+active[0].color+'" stop-opacity=".005"/></linearGradient></defs>';
+  const steps=Math.round((high-low)/step);
+  for(let i=0;i<=steps;i++){
+    const level=low+i*step,zero=Math.abs(level)<step*1e-5,pos=y(level);
+    let decimals=0;
+    while(decimals<4&&Math.abs(step*10**(decimals+2)-Math.round(step*10**(decimals+2)))>1e-7)decimals++;
+    html+='<path d="M'+left+' '+pos+'H'+right+'" stroke="'+(zero?"#a9b9c5":"#e3e9ed")+'" '+(zero?'stroke-dasharray="4 3"':'')+'/>'+
+      '<text x="'+(w-5)+'" y="'+(pos+4)+'" fill="'+fontColor+'" text-anchor="end">'+(zero?"0%":pct(level,decimals))+'</text>';
+  }
+  const ticks=Math.max(2,Math.min(7,Math.floor((right-left)/95)+1));
+  const gap=span/(ticks-1);
+  const axisDate=gap<60000?{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}:
+    span<86400000?{hour:"2-digit",minute:"2-digit",hour12:false}:
+    gap<86400000?{day:"numeric",month:"short",hour:"2-digit",hour12:false}:
+    gap<31*86400000?{day:"numeric",month:"short"}:{month:"short",year:"numeric"};
+  for(let i=0;i<ticks;i++){
+    const t=t0+(t1-t0)*i/(ticks-1);
+    html+='<text x="'+xPixel(t)+'" y="'+(h-13)+'" text-anchor="'+(i===0?"start":i===ticks-1?"end":"middle")+'" fill="'+fontColor+'">'+stamp(t,axisDate)+'</text>';
+  }
+  for(let i=active.length-1;i>=0;i--){
+    const s=active[i],a=s.values[0],b=s.values.at(-1);
+    const path=s.values.map((p,j)=>(j?"L":"M")+fixed(xPixel(p.t))+" "+fixed(y(p.y))).join("");
+    if(!i)html+='<path d="'+path+'L'+xPixel(b.t)+' '+bottom+'H'+xPixel(a.t)+'Z" fill="url(#shade)"/>';
+    html+='<path d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="'+(i?1.5:2.1)+'" opacity="'+(i?.78:1)+'" stroke-linejoin="round"/>'+
+      '<circle cx="'+xPixel(b.t)+'" cy="'+y(b.y)+'" r="'+(i?3:4)+'" fill="'+s.color+'" stroke="white" stroke-width="1.5"/>';
+  }
+  svg.innerHTML=html+'<path id="cross" d="M0 '+top+'V'+bottom+'" stroke="#596978" stroke-dasharray="3 2" visibility="hidden"/>';
+}
+function nearest(items,value,get){
+  let lo=0,hi=items.length-1;
+  while(lo<hi){
+    const mid=Math.floor((lo+hi)/2);
+    if(get(items[mid])<value)lo=mid+1;else hi=mid;
+  }
+  return lo>0&&value-get(items[lo-1])<get(items[lo])-value?lo-1:lo;
+}
+function inspect(index){
+  if(!$("cross"))return;
+  hoverIndex=Math.max(0,Math.min(points.length-1,index));
+  const t=points[hoverIndex],x=xPixel(t);
+  $("cross").setAttribute("visibility","visible");
+  $("cross").setAttribute("transform","translate("+x+" 0)");
+  let html='<time>'+time(t)+' UTC</time>';
+  for(const s of series){
+    if(muted.has(s.name))continue;
+    const p=s.values[nearest(s.values,t,v=>v.t)];
+    html+='<div><i>'+escapeHTML(s.name)+'</i><b>'+(p.t===t?pct(p.y,3,true):"—")+'</b></div>';
+  }
+  hint.innerHTML=html;hint.hidden=false;
+  hint.style.left=Math.max(0,x+hint.offsetWidth+15<plot.clientWidth?x+11:x-hint.offsetWidth-11)+"px";
+  hint.style.top="12px";
+}
+function leave(){
+  hoverIndex=null;hint.hidden=true;
+  $("cross")?.setAttribute("visibility","hidden");
+}
+plot.addEventListener("pointermove",e=>{
+  if(points.length>1)inspect(nearest(points,e.clientX-plot.getBoundingClientRect().left,xPixel));
+});
+plot.addEventListener("keydown",e=>{
+  if(e.key==="Escape")leave();
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    e.preventDefault();
+    inspect(hoverIndex===null?points.length-1:hoverIndex+(e.key==="ArrowRight"?1:-1));
+  }
+});
+plot.addEventListener("pointerleave",leave);plot.addEventListener("blur",leave);
+new ResizeObserver(draw).observe(plot);
+for(const id of ["paper","holdout"])$(id).onclick=()=>{mode=id;chart()};
+for(const id of ["openPnl","closedPnl"])$(id).onclick=()=>{showClosed=id==="closedPnl";$("byPosition").scrollTop=0;positionSummary(data.contribution)};
+for(const id of ["calHistory","calForward"])$(id).onclick=()=>{calForward=id==="calForward";reliability(data.calibration)};
+for(const id of ["fills","events"])$(id).onclick=()=>{activity=id;$("ledger").scrollTop=0;ledger()};
+$("compare").onclick=()=>{mode="holdout";muted.clear();chart();$("performance").scrollIntoView();plot.focus({preventScroll:true})};
+$("stopHelp").onclick=()=>$("instructions").showModal();
+
+function render(d){
+  data=d;
+  status();overview(d);markets(d);research(d.research);reliability(d.calibration);prospective(d.cohort);comparison(d);recoveryReport(d.recovery);hedgeReport(d.hedge);carryReport(d.carry);chart();ledger();
+}
+async function update(){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+  try{
+    const response=await fetch("/api/status",{cache:"no-store",signal:controller.signal,redirect:"error"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const d=await response.json();
+    if(!d||typeof d!=="object"||!finite(d.now))throw new Error("invalid response");
+    feedError="";
+    render(d);
+  }catch{
+    feedError=data.last_ok?"Cannot reach the local service. Showing the last known values. Retrying automatically.":"Local status unavailable. Retrying automatically.";
+    status();
+  }finally{clearTimeout(timer)}
+}
+if(snapshot)render(snapshot);
+else if(location.protocol==="file:"){
+  feedError="This dashboard template needs the local service. Open the exported snapshot for offline viewing.";
+  render({});
+}else{
+  render({});mode=null;
+  update();setInterval(update,15000);setInterval(status,5000);
+}
+</script>
+</body>
+</html>

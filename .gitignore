@@ -1,0 +1,44 @@
+# Runtime and local state
+evidence/
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+*.sqlite3-*
+*.sqlite
+*.db
+*.log
+*.pid
+writer.lock
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*wallet*
+*secret*
+*token*
+id_rsa
+id_ed25519
+
+# Virtualenvs and caches
+.venv/
+venv/
+env/
+uv-cache/
+.uv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Installed AtlasPaper runtime (never commit)
+AtlasPaper/
+LaunchAgents/
