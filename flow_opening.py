@@ -20,7 +20,7 @@ import uptime
 
 DATA=EVIDENCE/'flow-opening.json.gz'
 PROOF=EVIDENCE/'flow-opening.json'
-PAGE=ROOT/'Flow.html'
+PAGE=ROOT/'reports'/'Flow.html'
 ENROLLMENT=EVIDENCE/'flow-enrollment.json'
 ARTIFACTS=('enrollment.json','event-0000.json','event-0000.receipt','latest.json')
 

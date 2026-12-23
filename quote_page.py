@@ -3,7 +3,7 @@ from history import ROOT, canonical, load, write
 import quote_study as study
 
 
-PAGE = ROOT/"Testnet.html"
+PAGE = ROOT/"reports"/"Testnet.html"
 
 
 def render():
@@ -86,7 +86,7 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:30px;font-size:13px;margin
 </section>
 <footer>
 <div><b>What the bars measure</b><p>Each bar shows the quantity available at the original sell limit or better, capped at the proposed size. Later books are snapshots. They cannot establish whether an immediate-or-cancel order would have filled. The new two-second entry deadline would have expired before the last check.</p></div>
-<div><b>How to read the costs</b><p>Each scenario assumes $500 of simulated equity. Round-trip cost uses both sides of one book and 4.5 basis points per fill, with no holding period or funding. Repeated windows share paper signals. <a href="evidence/testnet-quotes.json">Inspect the saved data</a>.</p></div>
+<div><b>How to read the costs</b><p>Each scenario assumes $500 of simulated equity. Round-trip cost uses both sides of one book and 4.5 basis points per fill, with no holding period or funding. Repeated windows share paper signals. <a href="../evidence/testnet-quotes.json">Inspect the saved data</a>.</p></div>
 </footer>
 </main>
 <script>

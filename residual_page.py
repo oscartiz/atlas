@@ -11,7 +11,7 @@ import residual_depth as depth
 import residual_decisions as decisions
 import residual_sensitivity as sensitivity
 
-PAGE=ROOT/'Trend.html'
+PAGE=ROOT/'reports'/'Trend.html'
 
 
 def compact(report, attribution_rows, weekly, comparisons):
@@ -158,7 +158,7 @@ small,.tile span,thead,.kicker,.legend,.read,.helper{font-size:12px;color:var(--
 <p>Six paired observations per market on 20 Dec 2026, spaced 90 seconds apart. Each pair tests selling and buying back from the displayed depth. The delayed prices are measured from the original midpoint, with 4.3 to 5.5 seconds between usable quotes. Two STX spreads were too wide. These brief observations cannot establish historical fill quality.</p>
 <div class="scroll" id="quotes"></div><p class="helper">Usable requires both snapshots to pass book and size checks. The 10 bp threshold applies to each side before fees. Median immediate round-trip cost includes fees and uses usable pairs only.</p></details>
 <details id="search"><summary>Development search · all 16 alternatives</summary><p>The five qualifying alternatives are ranked by their lowest Sharpe across base costs, doubled costs and a delayed rebalance. Only the first was selected for the reserved markets.</p><div class="scroll" id="trials"></div></details>
-<footer>Offline simulation · <a href="TREND.md">Methods and limitations</a> · <a href="RESULTS.md">Validation report</a> · <a href="Snapshot.html">Paper dashboard snapshot</a></footer>
+<footer>Offline simulation · <a href="../docs/TREND.md">Methods and limitations</a> · <a href="../docs/RESULTS.md">Validation report</a> · <a href="../Snapshot.html">Paper dashboard snapshot</a></footer>
 </main>
 <script>
 'use strict';

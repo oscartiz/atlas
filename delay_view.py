@@ -4,7 +4,7 @@ import sys
 import touch_delay as study
 import touch_view
 
-PAGE = study.ROOT / 'Delay.html'
+PAGE = study.ROOT / 'reports' / 'Delay.html'
 
 CONTENT = r"""
 #slots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;margin-top:16px}
@@ -52,7 +52,7 @@ footer a{color:var(--sea)}
 <div class="grid" aria-live="polite"><section id="best" class="card"></section><section id="wider" class="card"></section></div>
 <footer><p><strong>Reading the orders.</strong> The ask is the first qualifying observed price after the delay. Elapsed time includes delivery to the recorder and is measured from each attempt’s reference quote. Only displayed size at or below the limit can fill. Unfilled amounts expire. Any retry uses a fresh limit up to 0.10% above the ask.</p>
 <p>Cost compares the starting midpoint value with final cash and includes fees of 4.5 basis points. Positions still open have no full exit cost. This short simulation ignores competing orders, deeper liquidity and further market impact. No orders were submitted. The six scenarios per time are dependent.</p>
-<p><a href="Quotes.html">View the earlier reconnect drill</a> · <a href="evidence/touch-delay-result.json">Inspect the recorded calculations</a></p></footer>
+<p><a href="Quotes.html">View the earlier reconnect drill</a> · <a href="../evidence/touch-delay-result.json">Inspect the recorded calculations</a></p></footer>
 </main>
 <script>
 'use strict';

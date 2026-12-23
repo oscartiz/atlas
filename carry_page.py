@@ -7,7 +7,7 @@ from unit_study import RESULT,TRACE,guarded
 from unit_depth import SUMMARY,BOOKS,summarize
 import carry_horizon
 
-PAGE=ROOT/'Carry.html'
+PAGE=ROOT/'reports'/'Carry.html'
 
 
 def payload():

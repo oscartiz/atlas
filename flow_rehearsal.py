@@ -82,7 +82,7 @@ def exercise(n,output=None):
                     fills+=sum(float(o['filled'])!=0 for o in r['orders'])
                     retry+=len(r['orders'])>2
         if output:
-            output.write_bytes((root/'Flow.html').read_bytes())
+            output.write_bytes((root/'reports'/'Flow.html').read_bytes())
         return dict(synthetic=True,observed_hours=n,events=row['events'],hash=row['head'],
                     scored=row['report']['scored'],paired=row['report']['paired_predictions'],
                     simulated_fills=fills,recoveries=retry,

@@ -7,7 +7,7 @@ import factor_audit as audit
 import factor_data as d
 from residual_model import check
 
-PAGE=Path(__file__).with_name('Factor.html')
+PAGE=Path(__file__).resolve().parent/'reports'/'Factor.html'
 
 
 def package(attribution,r,signals,coverage,dev,execution,tape,orders):
@@ -211,7 +211,7 @@ canvas{height:210px}
 <div id="outcome" class="pad"></div><div id="receipts" class="scroller"></div><p class="mini pad" id="residual"></p>
 </section>
 <footer><p>Offline simulation using Hyperliquid perpetuals. The dates overlap previous research. Selecting markets that still trade can bias results. Funding uses four-hour closes in place of hourly oracle prices. Realized Bitcoin sensitivity is the slope of all daily net returns on daily Bitcoin returns.</p>
-<p>See <a href="FACTOR.md">study notes</a> for the assumptions and <a href="evidence/factor-result.json">complete historical results</a>. No wallet, orders or paper time.</p>
+<p>See <a href="../docs/FACTOR.md">study notes</a> for the assumptions and <a href="../evidence/factor-result.json">complete historical results</a>. No wallet, orders or paper time.</p>
 <span id="seal"></span></footer>
 </main>
 <script>

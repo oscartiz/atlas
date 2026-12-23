@@ -29,7 +29,7 @@ def render(cfg,row,events):
 
 
 def save(root,cfg,row,events):
-    write(root/'Flow.html',render(cfg,row,events).encode())
+    write(root/'reports'/'Flow.html',render(cfg,row,events).encode())
 
 
 PAGE=r"""<!doctype html>

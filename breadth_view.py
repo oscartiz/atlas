@@ -11,7 +11,7 @@ import breadth_score as score
 from history import ROOT, BAR, DAY, canonical, digest, load, write
 from residual_model import check
 
-PAGE = ROOT/'Breadth.html'
+PAGE = ROOT/'reports'/'Breadth.html'
 FIELDS = ('net','sharpe','drawdown','trades','expectancy','halt','fees','slippage',
           'funding','price_pnl','range_drawdown','volume','audit')
 
@@ -214,7 +214,7 @@ footer a{margin-right:16px}
 }
 </style></head>
 <body>
-<nav><div><strong><i></i>Atlas<span> / Research</span></strong><a href="Snapshot.html">Paper dashboard ↗</a></div></nav>
+<nav><div><strong><i></i>Atlas<span> / Research</span></strong><a href="../Snapshot.html">Paper dashboard ↗</a></div></nav>
 <main>
 <header>
   <div class="between"><h1>When most markets fall</h1><span class="tone" id="verdict"></span></div>
@@ -268,7 +268,7 @@ footer a{margin-right:16px}
  <div id="books" class="scroll"></div>
  <p class="foot">Each attempt checks both sides twice. A usable pair must pass freshness, spread, size and depth checks. The delayed test compares both later prices with the first midpoint. These public quotes cannot establish historical fills.</p>
 </section>
-<footer><p>Research simulation only. No order or promotion authority. Dates overlap development, and selecting surviving assets can bias these results.</p><p style="margin-top:10px"><a href="BREADTH.md">Study notes</a><a href="evidence/breadth-plan.json">Original plan</a><a href="evidence/breadth-results.json">Recorded results</a></p></footer>
+<footer><p>Research simulation only. No order or promotion authority. Dates overlap development, and selecting surviving assets can bias these results.</p><p style="margin-top:10px"><a href="../docs/BREADTH.md">Study notes</a><a href="../evidence/breadth-plan.json">Original plan</a><a href="../evidence/breadth-results.json">Recorded results</a></p></footer>
 </main><script>
 const data=/*PAYLOAD*/null;
 const $=s=>document.getElementById(s), n=data.votes.length, day=86400000, money=(x,d=2)=>x==null?"—":(x<0?"−":"")+"$"+fmt(Math.abs(x),d);

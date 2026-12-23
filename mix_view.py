@@ -194,7 +194,7 @@ th{font-weight:550;color:var(--quiet)}td{white-space:nowrap}td:first-child{white
 <p>The API reported −0.85144476% for COMP and −0.68863039% for SNX. Both exceed the documented cap in magnitude. Actual settlement remains unverified.</p></section>
 <section><h2>Previously studied markets</h2><p>Base execution on the same dates. Each sample contains eight different contracts plus BTC. Both samples were used in earlier research.</p>
 <div id="known"></div><hr><h3>Validation status</h3><p id="reason"></p></section></div>
-<footer>Atlas &nbsp; / &nbsp; Offline historical replay · No orders or paper time · <a href="MIX.md">Method and sources</a><br>Result record &nbsp; <span id="hash"></span></footer>
+<footer>Atlas &nbsp; / &nbsp; Offline historical replay · No orders or paper time · <a href="../docs/MIX.md">Method and sources</a><br>Result record &nbsp; <span id="hash"></span></footer>
 </main><script>
 "use strict";
 const data=/*DATA*/null;
@@ -299,7 +299,7 @@ init();
 
 
 if __name__=='__main__':
-    view=ROOT/'Mix.html'
+    view=ROOT/'reports'/'Mix.html'
     content=render().encode()
     if view.exists():
         check(content==view.read_bytes(),'offline comparison changed')

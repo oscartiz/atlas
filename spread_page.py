@@ -6,7 +6,7 @@ import spread_data as d
 import spread_engine as e
 from residual_model import check
 
-PAGE=ROOT/'Spread.html'
+PAGE=ROOT/'reports'/'Spread.html'
 
 
 def compact(r,events,parts,calibration):
@@ -141,7 +141,7 @@ An earlier sample tests whether the lead observed on later dates survived tradin
 <p>Each Sunday the rule uses information through midnight UTC. BTC and at least four other markets must each average $2 million of daily turnover over seven days. The target is 3% of equity per leg, with a 0.5% sizing buffer. Ties at either cutoff keep the strategy flat.</p>
 <p>The replay uses the close of each eight-hour candle as the funding price proxy. It values risk at opens, closes and fills. A 2% daily loss or 8% drawdown triggers liquidation on available observations. These prices do not show intermediate losses, historical oracle values or actual fill depth.</p>
 <p>The universe consists of surviving markets. The strategy was chosen after seeing later returns. A successful historical result would still require future testing. The eight comparisons use 24,000 paired resamples with 28-day blocks. This correction covers this study only.</p>
-<p><a href="SPREAD.md">Study notes</a> · <a href="evidence/spread-plan.json">Registered design</a> · <a href="evidence/spread-result.json">Recorded results</a> · <a href="Trend.html">Later sample</a></p>
+<p><a href="../docs/SPREAD.md">Study notes</a> · <a href="../evidence/spread-plan.json">Registered design</a> · <a href="../evidence/spread-result.json">Recorded results</a> · <a href="Trend.html">Later sample</a></p>
 </details>
 </main>
 <script>

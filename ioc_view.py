@@ -7,7 +7,7 @@ from ioc_depth import require
 import ioc_samples as src
 import ioc_score as score
 
-PAGE=ROOT/'Execution.html'
+PAGE=ROOT/'reports'/'Execution.html'
 
 
 def breakdown(o,frames,pct):
@@ -234,7 +234,7 @@ h3{font-size:16px}
  <div><h3>What the screen sees</h3><p class="intro">New shorts need a spread within 5 basis points, at least $12 at the limit and enough depth on both sides inside a 10 basis point price band. Later prices cannot change an earlier instruction.</p></div>
  <div><h3>What can go wrong</h3><p class="intro">The next snapshot approximates execution. Orders can lose depth, miss a price or leave inventory. A missing confirmation freezes the affected leg. Reductions in other markets continue. Reused books cannot establish real fill probabilities or trading returns.</p></div>
 </div>
-<footer><a href="EXECUTION.md">Method and findings</a><a href="evidence/ioc-results.json">Audit results</a><a href="evidence/ioc-design.json">Recorded design</a></footer>
+<footer><a href="../docs/EXECUTION.md">Method and findings</a><a href="../evidence/ioc-results.json">Audit results</a><a href="../evidence/ioc-design.json">Recorded design</a></footer>
 </main>
 <script>
 "use strict";

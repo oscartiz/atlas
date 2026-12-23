@@ -8,7 +8,7 @@ import leg_study as study
 from residual_model import check
 import spread_page
 
-PAGE=ROOT/'LegRisk.html'
+PAGE=ROOT/'reports'/'LegRisk.html'
 FIELDS=('net','drawdown','worst_episode','tail_loss','sharpe','trades','fees','slippage',
         'price_pnl','funding','loss_exits','gross_mean_usd','halt','expectancy')
 

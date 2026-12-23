@@ -13,7 +13,7 @@ import touch_feed as f
 import touch_tape as tape
 
 PORT=8783
-PAGE=f.ROOT/'Quotes.html'
+PAGE=f.ROOT/'reports'/'Quotes.html'
 
 
 def compact(view):

@@ -5,7 +5,7 @@ from basket_study import REPORT,locked
 from basket_data import ASSETS
 from history import ROOT,canonical,digest,write
 
-PAGE=ROOT/'Basket.html'
+PAGE=ROOT/'reports'/'Basket.html'
 
 
 def render(report,diagnostic,replication=None):
@@ -100,7 +100,7 @@ summary{font-weight:650;cursor:pointer}details{margin:14px 0 0}nav{flex-wrap:wra
 <p class="note">A position episode begins when the portfolio leaves zero inventory and ends when it returns to zero. The price column uses reference prices, with trading costs deducted separately. Funding can be a credit or a debit.</p>
 <details><summary>Closed positions</summary><div id="trades" class="tablebox"></div></details>
 </section>
-<nav><a href="BASKET.md">Study notes</a><a href="evidence/basket-design.json">Original design</a><a href="evidence/basket-results.json">Full results</a><a href="evidence/basket-diagnostics.json">Decision history</a><a href="Snapshot.html">Paper dashboard snapshot</a></nav>
+<nav><a href="../docs/BASKET.md">Study notes</a><a href="../evidence/basket-design.json">Original design</a><a href="../evidence/basket-results.json">Full results</a><a href="../evidence/basket-diagnostics.json">Decision history</a><a href="../Snapshot.html">Paper dashboard snapshot</a></nav>
 </main><script>
 'use strict';
 const data=/*DATA*/null;

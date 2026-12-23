@@ -5,7 +5,7 @@ from history import ROOT, canonical
 import squeeze_data as d
 from residual_model import check
 
-PAGE=ROOT/'Squeeze.html'
+PAGE=ROOT/'reports'/'Squeeze.html'
 
 
 def payload():

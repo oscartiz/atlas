@@ -7,7 +7,7 @@ from queue_capture import PROOF
 from queue_score import report
 from touch_feed import require
 
-PAGE=ROOT/'Queue.html'
+PAGE=ROOT/'reports'/'Queue.html'
 
 
 HTML="""<!doctype html>
